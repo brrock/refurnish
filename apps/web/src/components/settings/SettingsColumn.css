@@ -276,9 +276,10 @@
 /* Color scheme: the page's three tiles become a segmented control beside the name. */
 [data-settings-list] #color-scheme {
   display: flex !important;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 4px 10px;
   min-height: 32px;
   padding: 4px 10px !important;
   border-radius: 8px;
@@ -286,9 +287,13 @@
 [data-settings-list] #color-scheme:hover {
   background: color-mix(in srgb, var(--foreground) 5%, transparent) !important;
 }
-[data-settings-list] #color-scheme > h3 {
+[data-settings-list] #color-scheme > :has(> h3) {
   min-height: 0;
+  margin: 0;
   padding: 0;
+}
+[data-settings-list] #color-scheme > :has(> h3) > :not(h3) {
+  display: none;
 }
 [data-settings-list] #color-scheme > [role="group"] {
   display: inline-flex;
