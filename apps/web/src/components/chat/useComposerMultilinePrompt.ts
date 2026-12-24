@@ -10,7 +10,8 @@ function measureComposerMultilinePrompt(body: HTMLElement): boolean | null {
     body.clientWidth -
     Number.parseFloat(bodyStyle.paddingLeft) -
     Number.parseFloat(bodyStyle.paddingRight);
-  const lineHeight = Number.parseFloat(getComputedStyle(editor).lineHeight);
+  // A context chip can make a single line a few pixels taller than the line height.
+  const singleLineMaxHeight = Number.parseFloat(getComputedStyle(editor).lineHeight) * 1.5;
   const range = document.createRange();
   // A full-width paragraph includes empty space. Measure its inline content when
   // the theme moves the actions below a wrapped prompt.
@@ -21,13 +22,13 @@ function measureComposerMultilinePrompt(body: HTMLElement): boolean | null {
     const bounds = range.getBoundingClientRect();
     const actions = body.parentElement?.querySelector<HTMLElement>("[data-chat-composer-actions]");
     const compactWidth = body.clientWidth - inlineGutter - (actions?.offsetWidth ?? 0);
-    return bounds.height > lineHeight + 1 || bounds.width > compactWidth;
+    return bounds.height > singleLineMaxHeight || bounds.width > compactWidth;
   }
   range.selectNodeContents(editor);
   const bounds = range.getBoundingClientRect();
 
   // Measure against expanded width to prevent inline actions oscillating collapse.
-  return bounds.height > lineHeight + 1 || bounds.width > expandedWidth + 1;
+  return bounds.height > singleLineMaxHeight || bounds.width > expandedWidth + 1;
 }
 
 /** Whether the prompt wraps, and the ref callback that measures it on the composer body. */
