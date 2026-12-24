@@ -69,7 +69,6 @@ export function PullRequestRowLines({
   status,
   signals,
   meta,
-  metaClassName,
   metaStatus,
   updatedAt,
   layout = "panel",
@@ -79,7 +78,6 @@ export function PullRequestRowLines({
   status?: ReactNode;
   signals?: ReactNode;
   meta?: ReactNode;
-  metaClassName?: string;
   /** Right of a page row's second line, before the time: what the item is waiting on. */
   metaStatus?: ReactNode;
   updatedAt?: string | null | undefined;
@@ -128,7 +126,6 @@ export function PullRequestRowLines({
           page
             ? "mt-0.5 flex-wrap gap-x-3 gap-y-0.5 text-xs text-ink-muted"
             : "text-2xs text-muted-foreground",
-          metaClassName,
         )}
       >
         {page ? (

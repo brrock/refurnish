@@ -118,7 +118,6 @@ function IssueRowImpl({
               ) : null}
             </>
           }
-          metaClassName="@container/issue-row-meta"
           meta={
             <>
               <PullRequestRowAuthor actor={entry.author} className="max-w-40" />
@@ -131,7 +130,7 @@ function IssueRowImpl({
               {showScope ? <span className="truncate">{entry.scope}</span> : null}
               {environmentLabel ? <span className="truncate">{environmentLabel}</span> : null}
               {entry.labels.length > 0 ? (
-                <span className="hidden min-w-0 items-center gap-1 @xl/issue-row-meta:flex">
+                <span className="hidden min-w-0 items-center gap-1 @min-[42.75rem]/issue-list:flex">
                   {entry.labels.slice(0, 3).map((label, index) => (
                     <PullRequestLabelChip key={label.name} label={label}>
                       {index === 2 && entry.labels.length > 3 ? (

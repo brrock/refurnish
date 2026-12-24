@@ -39,9 +39,11 @@ import {
 } from "./pullRequestPresentation";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
+// Rows measure the list, not themselves: a size container inside a content-visibility row crashes
+// Chromium when the list resizes. A row's second line is 6.75rem narrower than the list.
 const LABEL_SLOTS = [
-  { overflow: "@xl/pr-row-meta:hidden" },
-  { overflow: "@3xl/pr-row-meta:hidden" },
+  { overflow: "@min-[42.75rem]/pr-list:hidden" },
+  { overflow: "@min-[54.75rem]/pr-list:hidden" },
   { overflow: "" },
 ] as const;
 
@@ -61,8 +63,8 @@ function PullRequestRowLabels({ labels }: { labels: EnvironmentPullRequestEntry[
               index === 0
                 ? ""
                 : index === 1
-                  ? "hidden @xl/pr-row-meta:inline-flex"
-                  : "hidden @3xl/pr-row-meta:inline-flex"
+                  ? "hidden @min-[42.75rem]/pr-list:inline-flex"
+                  : "hidden @min-[54.75rem]/pr-list:inline-flex"
             }
           >
             {remaining > 0 ? (
@@ -327,7 +329,6 @@ function PullRequestRowImpl({
               />
             </>
           }
-          metaClassName="@container/pr-row-meta"
           meta={
             <>
               {matchedElsewhere ? (
@@ -341,7 +342,7 @@ function PullRequestRowImpl({
                     <T>matched in the description</T>
                   </span>
                   <SearchIcon aria-hidden className="size-3 shrink-0" />
-                  <span aria-hidden className="hidden truncate @xs/pr-row-meta:block">
+                  <span aria-hidden className="hidden truncate @min-[26.75rem]/pr-list:block">
                     <T>matched in the description</T>
                   </span>
                 </SharedTooltipTrigger>
@@ -357,7 +358,7 @@ function PullRequestRowImpl({
               <PullRequestRowAuthor
                 actor={entry.author}
                 className="min-w-3.5 max-w-40"
-                labelClassName="sr-only @xs/pr-row-meta:not-sr-only @xs/pr-row-meta:truncate"
+                labelClassName="sr-only @min-[26.75rem]/pr-list:not-sr-only @min-[26.75rem]/pr-list:truncate"
               />
               {showProjectTitle ? <span className="truncate">{entry.repository}</span> : null}
               {environmentLabel ? (
