@@ -61,3 +61,31 @@ export function observeVisibleAnimation(element: HTMLElement | SVGElement | null
     }
   };
 }
+
+const TURN_TICK_MS = 48;
+const turning = new Map<HTMLElement, number>();
+let turnTimer: number | undefined;
+
+function turn() {
+  if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const now = performance.now();
+  for (const [element, turnMs] of turning) {
+    element.style.transform = `rotate(${((now % turnMs) / turnMs) * 360}deg)`;
+  }
+}
+
+/**
+ * Turns a spinner that stays up while an agent works. An endless CSS animation, even a stepped one,
+ * wakes the compositor on every display refresh. One shared timer wakes it about 20 times a second.
+ */
+export function turnOnTimer(element: HTMLElement | null, turnMs: number) {
+  if (element === null) return;
+  turning.set(element, turnMs);
+  turnTimer ??= window.setInterval(turn, TURN_TICK_MS);
+  return () => {
+    turning.delete(element);
+    if (turning.size > 0) return;
+    window.clearInterval(turnTimer);
+    turnTimer = undefined;
+  };
+}

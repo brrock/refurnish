@@ -166,7 +166,7 @@ import {
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { firstTextLine, useThreadAsk } from "./useThreadAsk";
 import { isListedUnread, isMarkedUnread, useUnreadExpiredBefore } from "./unreadExpiry";
-import { observeVisibleAnimation } from "~/lib/visibleAnimation";
+import { observeVisibleAnimation, turnOnTimer } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
@@ -995,6 +995,8 @@ function latestReplyLine(thread: SidebarThreadSummary): string | null {
  */
 type InboxRowKind = "needs" | "failed" | "unread" | "quiet";
 
+const turnRing = (element: HTMLElement | null) => turnOnTimer(element, 1000);
+
 /** A row's dot: amber when it needs the user, red when it failed, foreground when unread. */
 export function InboxRowMark(props: {
   kind: InboxRowKind;
@@ -1016,12 +1018,12 @@ export function InboxRowMark(props: {
   if (props.kind === "quiet" && props.activity !== null) {
     return (
       <span
+        ref={props.activity === "working" ? turnRing : undefined}
         aria-hidden
         data-inbox-row-activity={props.activity}
         className={cn(
           "size-2.5 shrink-0 rounded-full border border-sidebar-foreground/25",
-          props.activity === "working" &&
-            "animate-spin border-t-sidebar-foreground/80 motion-reduce:animate-none",
+          props.activity === "working" && "border-t-sidebar-foreground/80 will-change-transform",
         )}
       />
     );

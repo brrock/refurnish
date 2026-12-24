@@ -402,7 +402,7 @@
     transition: none;
   }
 }
-/* Working spinner. It turns smoothly, like the app's other loaders; only its transform animates. */
+/* Working spinner. ActivitySpinner turns it; on its own layer, a turn repaints nothing. */
 [data-activity="spark"] {
   display: inline-block;
   flex: none;
@@ -411,7 +411,7 @@
   height: 15px;
   vertical-align: middle;
   color: color-mix(in srgb, var(--foreground) 80%, var(--background));
-  animation: activity-spark-spin 1.45s linear infinite;
+  will-change: transform;
 }
 [data-activity="spark"] > i {
   position: absolute;
@@ -422,16 +422,6 @@
   background: currentColor;
   border-radius: 3px;
   transform-origin: 50% 7.5px;
-}
-@keyframes activity-spark-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-activity="spark"] {
-    animation: none;
-  }
 }
 [data-activity="main"]:has([data-activity="spark"]) {
   padding-inline-start: 15px;

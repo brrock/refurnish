@@ -1,10 +1,13 @@
 import { observeResize } from "~/lib/observeResize";
+import { turnOnTimer } from "~/lib/visibleAnimation";
 import "./ComposerActivityPill.css";
+
+const spin = (element: HTMLElement | null) => turnOnTimer(element, 1450);
 
 /** The pill's working spinner. Shared with the window-wide voice indicator, which draws the same pill. */
 export function ActivitySpinner() {
   return (
-    <span aria-hidden data-activity="spark">
+    <span ref={spin} aria-hidden data-activity="spark">
       {Array.from({ length: 10 }, (_, i) => (
         <i key={i} style={{ transform: `rotate(${i * 36}deg)`, opacity: 0.22 + i * 0.086 }} />
       ))}
