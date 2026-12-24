@@ -159,7 +159,12 @@ function pierre(
           props["aria-label"] || props["aria-labelledby"] || props.role ? undefined : true
         }
         color={style?.color ?? (color === "currentColor" ? "" : color)}
-        style={{ ...style, ...(rotation ? { transform: "rotate(" + rotation + "deg)" } : {}) }}
+        // Many glyphs reach the edge of their box, which a zoomed window can round to a pixel short.
+        style={{
+          overflow: "visible",
+          ...style,
+          ...(rotation ? { transform: "rotate(" + rotation + "deg)" } : {}),
+        }}
         {...props}
       />
     );
