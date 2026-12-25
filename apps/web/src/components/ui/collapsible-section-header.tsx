@@ -6,6 +6,7 @@ const tones = {
   muted: { label: "text-sidebar-muted-foreground", line: "bg-sidebar-border/50" },
   emphasized: { label: "text-sidebar-foreground/80", line: "bg-sidebar-foreground/25" },
   accent: { label: "text-primary", line: "bg-primary/50" },
+  warning: { label: "text-warning-foreground", line: "bg-warning/35" },
   success: { label: "text-success-foreground", line: "bg-success/35" },
   info: { label: "text-info-foreground", line: "bg-info/35" },
 } as const;

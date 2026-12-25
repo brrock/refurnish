@@ -161,17 +161,21 @@ export function SidebarSectionHeader(props: {
     ? "accent"
     : props.dragging
       ? "emphasized"
-      : props.marker === "done-header"
-        ? "success"
-        : props.marker === "working-header"
-          ? "info"
-          : "muted";
+      : props.marker === "needs-header"
+        ? "warning"
+        : props.marker === "done-header"
+          ? "success"
+          : props.marker === "working-header"
+            ? "info"
+            : "muted";
   const countClassName =
-    props.marker === "done-header"
-      ? "bg-success/15 text-success-foreground"
-      : props.marker === "working-header"
-        ? "bg-info/15 text-info-foreground"
-        : "bg-sidebar-foreground/[0.07] text-sidebar-muted-foreground";
+    props.marker === "needs-header"
+      ? "bg-warning/15 text-warning-foreground"
+      : props.marker === "done-header"
+        ? "bg-success/15 text-success-foreground"
+        : props.marker === "working-header"
+          ? "bg-info/15 text-info-foreground"
+          : "bg-sidebar-foreground/[0.07] text-sidebar-muted-foreground";
   return (
     <SortableSidebarMarker
       marker={props.marker}

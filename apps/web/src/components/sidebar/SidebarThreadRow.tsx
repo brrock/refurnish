@@ -770,7 +770,7 @@ export function resolveThreadStatusPresentation(
       ? {
           label: gt({ context: "thread status" })`Waiting`,
           icon: "waiting" as const,
-          className: "text-muted-foreground",
+          className: "text-waiting-foreground",
         }
       : input.status === "approval"
         ? {
@@ -1023,7 +1023,7 @@ export function InboxRowMark(props: {
           "size-2.5 shrink-0 rounded-full border",
           props.activity === "working"
             ? "border-info/30 border-t-info will-change-transform"
-            : "border-info/55",
+            : "border-waiting/80",
         )}
       />
     );
@@ -2187,7 +2187,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       <PendingSyncLabel />
     ) : kind === "quiet" &&
       (workStatus === "preparing" || workStatus === "working" || workStatus === "waiting") ? (
-      <span className="text-info-foreground">
+      <span
+        className={workStatus === "waiting" ? "text-waiting-foreground" : "text-info-foreground"}
+      >
         <WorkingDuration environmentId={thread.environmentId} startedAt={stillSince} />
       </span>
     ) : (
