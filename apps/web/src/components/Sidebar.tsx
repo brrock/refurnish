@@ -558,16 +558,18 @@ function useSidebarInbox(input: {
       return entry?.lift === "needs" ? entry.at : undefined;
     },
   });
+  const singleLifted = lifted.filter(({ thread }) => !listsGroups || !thread.group);
   return {
     pinnedThreads: listsGroups ? pinned.filter((thread) => !thread.group) : pinned,
     pinnedGroups: groups.pinned,
     pinnedGroupThreads: groups.pinned.flatMap(({ members }) => members),
     pinnedGroupIds,
     setPinnedGroupIds,
-    needsThreads: sortSidebarNeeds(lifted.filter(({ thread }) => !listsGroups || !thread.group)),
+    needsThreads: sortSidebarNeeds(singleLifted.filter(({ lift }) => lift === "needs")),
+    doneThreads: sortSidebarNeeds(singleLifted.filter(({ lift }) => lift === "unread")),
     groups: groups.unpinned,
     groupThreads: groups.unpinned.flatMap(({ members }) => members),
-    // Idle threads list most recent activity first so finished threads land at the top.
+    // Threads list most recent activity first so finished threads land at the top.
     activeThreads: listsGroups
       ? sortSidebarRowsByActivity(single.filter((thread) => !lifts.has(thread)))
       : single,
@@ -663,6 +665,11 @@ function useSidebarThreads(input: {
     true,
     Schema.Boolean,
   );
+  const [doneOpen, setDoneExpanded] = useLocalStorage(
+    "classic:sidebar:done-expanded",
+    true,
+    Schema.Boolean,
+  );
   const [groupsExpanded, setGroupsExpanded] = useLocalStorage(
     "classic:sidebar:groups-expanded",
     true,
@@ -680,6 +687,7 @@ function useSidebarThreads(input: {
     pinnedGroupIds,
     setPinnedGroupIds,
     needsThreads,
+    doneThreads,
     groups,
     groupThreads,
     activeThreads,
@@ -695,11 +703,13 @@ function useSidebarThreads(input: {
   const pinnedFixed =
     pinnedGroups.length === 0 && holdsOnlyRouteThread(pinnedThreads, routeRowThreadKey);
   const needsFixed = holdsOnlyRouteThread(needsThreads, routeRowThreadKey);
+  const doneFixed = holdsOnlyRouteThread(doneThreads, routeRowThreadKey);
   const idleFixed = holdsOnlyRouteThread(activeThreads, routeRowThreadKey);
   const workingFixed = holdsOnlyRouteThread(listedWorking, routeRowThreadKey);
   const snoozedFixed = holdsOnlyRouteThread(snoozedThreads, shelfRouteThreadKey);
   const pinnedExpanded = pinnedOpen || pinnedFixed;
   const needsExpanded = needsOpen || needsFixed;
+  const doneExpanded = doneOpen || doneFixed;
   const idleExpanded = idleOpen || idleFixed;
   const workingShelfExpanded = workingShelfOpen || workingFixed;
   const snoozedShelfExpanded = snoozedShelfOpen || snoozedFixed;
@@ -713,6 +723,7 @@ function useSidebarThreads(input: {
   const visibleNeeds = needsExpanded
     ? needsThreads
     : routeThreadOnly(needsThreads, routeRowThreadKey);
+  const visibleDone = doneExpanded ? doneThreads : routeThreadOnly(doneThreads, routeRowThreadKey);
   // The rest list under Idle. Project folders draw them instead, with no Idle heading.
   const visibleActiveThreads =
     idleExpanded || folderGroups !== null
@@ -786,6 +797,7 @@ function useSidebarThreads(input: {
     ...visiblePinned,
     ...(groupsExpanded ? groupThreads : visibleGroupRoute),
     ...visibleNeeds,
+    ...visibleDone,
     ...(projectFolders === null
       ? visibleActiveThreads
       : projectFolders.flatMap((folder) => folder.threads)),
@@ -800,6 +812,7 @@ function useSidebarThreads(input: {
     [groupThreads, "active"],
     [activeThreads, "active"],
     [needsThreads, "active"],
+    [doneThreads, "active"],
     [workingThreads, "working"],
     [snoozedThreads, "snoozed"],
     [settledThreads, "settled"],
@@ -831,6 +844,12 @@ function useSidebarThreads(input: {
     needsExpanded,
     toggleNeeds: () => {
       if (!needsFixed) setNeedsExpanded((value) => !value);
+    },
+    doneThreads,
+    visibleDone,
+    doneExpanded,
+    toggleDone: () => {
+      if (!doneFixed) setDoneExpanded((value) => !value);
     },
     visibleActiveThreads,
     idleExpanded,
@@ -1593,6 +1612,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     visibleNeeds,
     needsExpanded,
     toggleNeeds,
+    doneThreads,
+    visibleDone,
+    doneExpanded,
+    toggleDone,
     visibleActiveThreads,
     idleExpanded,
     toggleIdle,
@@ -2601,6 +2624,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedGroups.length +
       pinnedThreads.length +
       needsThreads.length +
+      doneThreads.length +
       groups.length +
       activeThreads.length +
       workingThreads.length +
@@ -2632,6 +2656,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     });
   };
   const needsKeys = new Set(visibleNeeds.map(threadShellKey));
+  const doneKeys = new Set(visibleDone.map(threadShellKey));
   const sidebarListItemsFresh = ((): readonly SidebarListItem[] => {
     type GroupOutline = Parameters<typeof SidebarThreadGroup>[0]["outline"];
     const groupItems = (outline: GroupOutline, section: SidebarSection): SidebarListItem[] => {
@@ -2673,6 +2698,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       pinnedGroups.length +
         pinnedThreads.length +
         needsThreads.length +
+        doneThreads.length +
         groups.length +
         activeThreads.length +
         workingThreads.length +
@@ -2702,6 +2728,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     if (needsThreads.length > 0) {
       items.push({ kind: "marker", marker: "needs-header" });
       items.push(...rowsOf(visibleNeeds, "active"));
+    }
+    if (doneThreads.length > 0) {
+      items.push({ kind: "marker", marker: "done-header" });
+      items.push(...rowsOf(visibleDone, "active"));
     }
     // The rest list under Idle, the way the other sections do. Project folders are their own
     // headings, so they take no Idle heading.
@@ -4244,7 +4274,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           navigationParent={
                             outline?.id ??
                             folderRow ??
-                            (needsKeys.has(threadKey) ? "shelf:needs" : undefined) ??
+                            (needsKeys.has(threadKey)
+                              ? "shelf:needs"
+                              : doneKeys.has(threadKey)
+                                ? "shelf:done"
+                                : undefined) ??
                             (section === "active"
                               ? thread.group
                                 ? "shelf:groups"
@@ -4513,7 +4547,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           // heading, so they keep the room and the line.
                           const marksEnd =
                             projectFolders !== null &&
-                            needsThreads.length + workingThreads.length + pinnedThreads.length >
+                            needsThreads.length +
+                              doneThreads.length +
+                              workingThreads.length +
+                              pinnedThreads.length >
                               0 &&
                             activeThreads.length > 0;
                           items.push(
@@ -4585,6 +4622,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               label={gt`Needs you`}
                               count={needsThreads.length}
                               toggle={{ expanded: needsExpanded, onToggle: toggleNeeds }}
+                            />,
+                          );
+                          break;
+                        case "done-header":
+                          items.push(
+                            <SidebarSectionHeader
+                              key="done-shelf-header"
+                              marker="done-header"
+                              label={gt({ context: "sidebar section" })`Done`}
+                              count={doneThreads.length}
+                              toggle={{ expanded: doneExpanded, onToggle: toggleDone }}
                             />,
                           );
                           break;

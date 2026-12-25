@@ -141,6 +141,7 @@ export function SidebarSectionHeader(props: {
     | "pinned-header"
     | "groups-header"
     | "needs-header"
+    | "done-header"
     | "working-header"
     | "idle-header"
     | "snoozed-header"

@@ -1498,6 +1498,7 @@ describe("sidebar order", () => {
     expect(headings()).toEqual([
       "shelf:pinned",
       "shelf:needs",
+      "shelf:done",
       "shelf:idle",
       "shelf:working",
       "shelf:snoozed",

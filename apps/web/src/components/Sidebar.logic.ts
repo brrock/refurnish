@@ -445,6 +445,7 @@ export type SidebarListMarker =
   | "settled-placeholder"
   | "pinned-divider"
   | "needs-header"
+  | "done-header"
   | "drafts"
   | "working-header"
   | "groups-header"
@@ -454,7 +455,12 @@ export type SidebarListMarker =
 
 /** Sections the app fills itself. They take no drops and are never part of a manual order. */
 function isLiveSectionMarker(marker: SidebarListMarker): boolean {
-  return marker === "needs-header" || marker === "drafts" || marker === "working-header";
+  return (
+    marker === "needs-header" ||
+    marker === "done-header" ||
+    marker === "drafts" ||
+    marker === "working-header"
+  );
 }
 
 /** Idle continues the active section below Needs you, which lists between the groups and Idle. */

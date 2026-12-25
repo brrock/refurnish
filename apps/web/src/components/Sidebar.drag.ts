@@ -122,7 +122,9 @@ export function createSidebarCollisionDetection(
       ? items?.find(
           (item) =>
             item.kind === "marker" &&
-            (item.marker === "needs-header" || item.marker === "groups-header"),
+            (item.marker === "needs-header" ||
+              item.marker === "done-header" ||
+              item.marker === "groups-header"),
         )
       : undefined;
   const shelfId = items && shelf >= 0 ? sidebarListItemId(items[shelf]!) : null;
@@ -216,12 +218,14 @@ export function createSidebarSortingStrategy(input: {
   if (input.enabled === false) return () => stationary;
   const { items } = input;
   // Preserve the fixed shelves in their actual order. Their rows do not take part in sorting.
-  const liveStart = items.findIndex(
-    (item) => item.kind === "marker" && item.marker === "needs-header",
-  );
-  const afterLive = items.findIndex((item, index) => index > liveStart && item.kind === "marker");
-  const needs =
-    liveStart < 0 ? [] : items.slice(liveStart, afterLive < 0 ? items.length : afterLive);
+  const sliceLiveSection = (marker: "needs-header" | "done-header") => {
+    const start = items.findIndex((item) => item.kind === "marker" && item.marker === marker);
+    if (start < 0) return [];
+    const end = items.findIndex((item, index) => index > start && item.kind === "marker");
+    return items.slice(start, end < 0 ? items.length : end);
+  };
+  const needs = sliceLiveSection("needs-header");
+  const done = sliceLiveSection("done-header");
   const working = items.findIndex(
     (item) => item.kind === "marker" && item.marker === "working-header",
   );
@@ -269,7 +273,7 @@ export function createSidebarSortingStrategy(input: {
         }
         continue;
       }
-      if (needs.includes(item)) continue;
+      if (needs.includes(item) || done.includes(item)) continue;
       if (item.kind === "thread" && item.hidden) continue;
       // Rows under a group heading have their own height.
       if (item.kind === "thread" && item.group === undefined) {
@@ -350,7 +354,7 @@ export function createSidebarSortingStrategy(input: {
     projected.push(...groups.pinned);
     marker("pinned-divider");
     if (groupsHeader && grouped.length > 0) marker("groups-header");
-    projected.push(...grouped, ...needs);
+    projected.push(...grouped, ...needs, ...done);
     if (idleHeader) marker("idle-header");
     section(
       "active",
