@@ -1020,8 +1020,10 @@ export function InboxRowMark(props: {
         aria-hidden
         data-inbox-row-activity={props.activity}
         className={cn(
-          "size-2.5 shrink-0 rounded-full border border-sidebar-foreground/25",
-          props.activity === "working" && "border-t-sidebar-foreground/80 will-change-transform",
+          "size-2.5 shrink-0 rounded-full border",
+          props.activity === "working"
+            ? "border-info/30 border-t-info will-change-transform"
+            : "border-info/55",
         )}
       />
     );
@@ -1032,7 +1034,7 @@ export function InboxRowMark(props: {
       : props.kind === "failed"
         ? "bg-destructive"
         : props.kind === "unread"
-          ? "bg-sidebar-foreground"
+          ? "bg-success"
           : null;
   return dotClassName === null ? null : (
     <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dotClassName)} />
@@ -2185,7 +2187,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       <PendingSyncLabel />
     ) : kind === "quiet" &&
       (workStatus === "preparing" || workStatus === "working" || workStatus === "waiting") ? (
-      <WorkingDuration environmentId={thread.environmentId} startedAt={stillSince} />
+      <span className="text-info-foreground">
+        <WorkingDuration environmentId={thread.environmentId} startedAt={stillSince} />
+      </span>
     ) : (
       <InboxTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
     );

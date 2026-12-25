@@ -157,6 +157,21 @@ export function SidebarSectionHeader(props: {
   toggle: { expanded: boolean; onToggle: () => void };
 }) {
   const shelf = props.marker.replace("-header", "");
+  const tone = props.isDropTarget
+    ? "accent"
+    : props.dragging
+      ? "emphasized"
+      : props.marker === "done-header"
+        ? "success"
+        : props.marker === "working-header"
+          ? "info"
+          : "muted";
+  const countClassName =
+    props.marker === "done-header"
+      ? "bg-success/15 text-success-foreground"
+      : props.marker === "working-header"
+        ? "bg-info/15 text-info-foreground"
+        : "bg-sidebar-foreground/[0.07] text-sidebar-muted-foreground";
   return (
     <SortableSidebarMarker
       marker={props.marker}
@@ -176,11 +191,16 @@ export function SidebarSectionHeader(props: {
         aria-label={props.mark ? undefined : `${props.label} ${props.count}`}
         onClick={props.toggle.onToggle}
         expanded={props.toggle.expanded}
-        tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
+        tone={tone}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
       >
         {props.label}
-        <span className="ms-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-sidebar-foreground/[0.07] px-1.5 text-3xs font-medium leading-none tabular-nums text-sidebar-muted-foreground">
+        <span
+          className={cn(
+            "ms-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1.5 text-3xs font-medium leading-none tabular-nums",
+            countClassName,
+          )}
+        >
           {props.count}
         </span>
         {props.mark}

@@ -6,6 +6,8 @@ const tones = {
   muted: { label: "text-sidebar-muted-foreground", line: "bg-sidebar-border/50" },
   emphasized: { label: "text-sidebar-foreground/80", line: "bg-sidebar-foreground/25" },
   accent: { label: "text-primary", line: "bg-primary/50" },
+  success: { label: "text-success-foreground", line: "bg-success/35" },
+  info: { label: "text-info-foreground", line: "bg-info/35" },
 } as const;
 
 export function CollapsibleSectionHeader({
@@ -31,7 +33,9 @@ export function CollapsibleSectionHeader({
       className={cn(
         "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md text-left text-inbox-detail font-medium transition-colors hover:bg-sidebar-row-hover/70 hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
         variant === "panel" ? "ps-2 pe-2.5" : "px-2",
-        !expanded && tone === "muted" ? "text-sidebar-muted-foreground/75" : tones[tone].label,
+        !expanded && tone === "muted"
+          ? "text-sidebar-muted-foreground/75"
+          : cn(tones[tone].label, !expanded && "opacity-75"),
       )}
     >
       <span className="inline-flex min-w-0 items-center truncate">{children}</span>
