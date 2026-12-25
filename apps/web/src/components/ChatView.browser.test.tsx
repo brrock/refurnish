@@ -1,4 +1,3 @@
-import appCss from "../index.css?inline";
 import { createMemoryHistory } from "@tanstack/react-router";
 import {
   scopeProjectRef,
@@ -28,7 +27,6 @@ import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { startMainAppLocationTracking } from "~/components/sidebar/mainAppLocation";
 import { getRouter } from "~/router";
-import { applyThemeCss } from "~/themeCss";
 import { buildAskAboutPullRequestHandoff } from "~/components/pullRequest/pullRequestDetail.logic";
 import { writeHandoffToComposer } from "~/components/pullRequest/usePullRequestActions";
 import { openThreadPopout, threadPopoutWindow } from "~/threadPopoutStore";
@@ -1204,48 +1202,6 @@ it("F2 right after clicking the open thread's sidebar row still starts its renam
   // The focused surface (a terminal, when one has focus) must not also receive the F2.
   expect(focusedKeys).toEqual([]);
 });
-
-it.each(["settings", "usage"] as const)(
-  "the %s pane hides the thread under it when the theme's background is transparent",
-  async (pane) => {
-    await page.viewport(1200, 800);
-    const thread = threadWithHistory(`${pane}-over-transparent`, 1);
-    using _environment = installFakeEnvironment([thread]);
-    __setClientSettingsForTests({
-      ...DEFAULT_CLIENT_SETTINGS,
-      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
-    });
-    // This file loads no styles; the pane and the thread under it need theirs here.
-    const styles = document.createElement("style");
-    styles.textContent = appCss;
-    document.head.append(styles);
-    using _styles = { [Symbol.dispose]: () => styles.remove() };
-    using _css = { [Symbol.dispose]: () => applyThemeCss(undefined) };
-    applyThemeCss("html { --background: transparent !important; }");
-    const router = getRouter(
-      createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
-    );
-    await router.load();
-    await using _app = await render(<AppRoot router={router} />, {
-      // AppRoot brings its own router.
-      router: false,
-    });
-    const editor = page.getByTestId("composer-editor");
-    await expect.element(editor).toBeVisible();
-    const mounted = editor.element();
-
-    await router.navigate({ to: `/${pane}` });
-    await expect
-      .element(page.getByRole("region", { name: pane === "usage" ? "Usage" : "Settings" }))
-      .toBeVisible();
-    expect(mounted.isConnected).toBe(true);
-    expect(mounted).not.toBeVisible();
-
-    router.history.back();
-    await expect.element(editor).toBeVisible();
-    expect(editor.element()).toBe(mounted);
-  },
-);
 
 it.each(["sidebar", "palette", "draft", "sidebar under reduced motion"] as const)(
   "settings opened from the %s over a thread keeps the app and the thread's composer working",

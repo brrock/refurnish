@@ -269,8 +269,9 @@ export function ThreadRouteView({
   return (
     <SidebarInset className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh">
       {/* Always rendered, so a pane opening over the thread never remounts it. Hidden under the
-          pane, whose own background can be see-through in a theme with a background image. */}
-      <div className={overlay ? "invisible contents" : "contents"} inert={background}>
+          pane, whose own background can be see-through in a theme with a background image, along
+          with the parts of a browser preview that set their own visibility. */}
+      <div className={overlay ? "invisible contents **:invisible!" : "contents"} inert={background}>
         <BackgroundThreadContext value={background}>
           <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
         </BackgroundThreadContext>
