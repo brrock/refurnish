@@ -195,7 +195,7 @@ export function sortSidebarRowsByActivity<
     .map(({ thread }) => thread);
 }
 
-/** A thread group as the sidebar lists it, under Pinned or as a section of its own. */
+/** A thread group as the sidebar lists it, under Pinned or under Groups. */
 export interface SidebarGroupEntry<T> {
   readonly group: ThreadGroup;
   /**

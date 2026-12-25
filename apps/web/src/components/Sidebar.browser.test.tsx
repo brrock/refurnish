@@ -1748,8 +1748,7 @@ describe("sidebar order", () => {
     __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
     const stored = {
       "classic:sidebar:pinned-groups": JSON.stringify(["pinned"]),
-      // Saved by versions that had a Groups heading to close. The groups list all the same.
-      "classic:sidebar:groups-expanded": "false",
+      "classic:sidebar:groups-expanded": "true",
       "classic:sidebar:idle-expanded": "false",
       "t3code:sidebar:collapsed-groups": JSON.stringify(["asking", "busy", "pinned"]),
     };
@@ -1840,6 +1839,7 @@ describe("sidebar order", () => {
         "shelf:pinned",
         "group:pinned:pinned",
         "single-pin",
+        "shelf:groups",
         "group:active:asking",
         "group:active:busy",
         "group:active:finished",
@@ -1862,13 +1862,31 @@ describe("sidebar order", () => {
     // Open, a group lists the threads that ask first.
     await userEvent.click(row("group:active:asking"));
     await expect
-      .poll(() => rows().slice(3, 7))
+      .poll(() => rows().slice(4, 8))
       .toEqual(["group:active:asking", "ask-1", "ask-2", "quiet"]);
     await userEvent.click(row("group:active:asking"));
 
     // Number keys count the visible rows only, so they skip the threads of closed groups.
     await userEvent.keyboard("{Control>}2{/Control}");
     await vi.waitFor(() => expect(screen.router!.state.location.pathname).toBe("/local/done-2"));
+
+    // One click folds every group. The heading then says that a thread inside asks.
+    await userEvent.click(row("shelf:groups"));
+    await expect
+      .poll(rows)
+      .toEqual([
+        "shelf:pinned",
+        "group:pinned:pinned",
+        "single-pin",
+        "shelf:groups",
+        "shelf:needs",
+        "asks-alone",
+        "shelf:idle",
+      ]);
+    expect(row("shelf:groups").textContent).toBe("Groups3Input");
+    await userEvent.click(row("shelf:groups"));
+    await expect.poll(() => rows().length).toBe(13);
+    expect(row("shelf:groups").textContent).toBe("Groups3");
 
     // Pinning a group pins the group, not its threads.
     await userEvent.click(row("group:active:busy").parentElement!.querySelector("[aria-label]")!);

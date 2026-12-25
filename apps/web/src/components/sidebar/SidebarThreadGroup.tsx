@@ -136,6 +136,37 @@ function resolveHeadingStatus(
   return best;
 }
 
+function headingMarkKind(status: ThreadListStatus | undefined) {
+  if (status === "ready") return "unread";
+  if (status === "failed") return "failed";
+  return status !== undefined && INBOX_ATTENTION_STATUSES.has(status) ? "needs" : "quiet";
+}
+
+/** The mark of the closed Groups heading: the most urgent state of the threads it hides. */
+export function SidebarGroupsMark(props: { threads: readonly Thread[] }) {
+  const gt = useGT();
+  const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const heading = resolveHeadingStatus(
+    props.threads,
+    localLastVisitedAtById,
+    useUnreadExpiredBefore(),
+  );
+  const status = heading ? resolveThreadStatusPresentation(gt, { ...heading, woke: false }) : null;
+  if (heading === null || status === null) return null;
+  return (
+    <>
+      <span className="ms-1.5 inline-flex w-2.5 items-center justify-center">
+        <InboxRowMark
+          kind={headingMarkKind(heading.status)}
+          activity={heading.status === "waiting" ? "waiting" : "working"}
+          label={undefined}
+        />
+      </span>
+      <span className="sr-only">{status.label}</span>
+    </>
+  );
+}
+
 /** The group of a heading's row id. Undefined for a thread row. */
 export const outlineGroupId = (rowId: string) => /^group:[a-z]+:(.+)$/.exec(rowId)?.[1];
 /** The section a heading's row id lists in. */
@@ -316,8 +347,6 @@ export function SidebarThreadGroup(props: {
   const { group, active, collapsed, members, id, section } = props.outline;
   const settled = section === "settled";
   const snoozed = section === "snoozed";
-  // A group on its own reads as a section, like Working or Idle. Inside one it is set in with a chevron.
-  const asSection = !props.branches && section === "active";
   // Pinning promotes snoozed and settled threads, so those sections do not offer it.
   const pinnable = !settled && !snoozed;
   const m = useMessages();
@@ -346,16 +375,6 @@ export function SidebarThreadGroup(props: {
   // Default rows show their own state, so only a folded group shows one beside its count.
   const showsMark = !props.branches && collapsed && status !== null;
   const markStatus = showsMark ? headingStatus?.status : undefined;
-  const markKind =
-    markStatus === undefined
-      ? "quiet"
-      : markStatus === "ready"
-        ? "unread"
-        : markStatus === "failed"
-          ? "failed"
-          : INBOX_ATTENTION_STATUSES.has(markStatus)
-            ? "needs"
-            : "quiet";
   const pullRequestCount = threadGroupPullRequestCount(members);
   const pullRequestLabel = `${pullRequestCount}${props.outline.partial ? "+" : ""}`;
   const { listeners, node, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -387,7 +406,6 @@ export function SidebarThreadGroup(props: {
       className={cn(
         "group/thread-group relative flex shrink-0 list-none items-center",
         props.branches ? "h-9 pt-1" : "h-8",
-        asSection && "mx-0.5",
         props.tint &&
           cn(
             "isolate before:absolute before:inset-x-0 before:bottom-0 before:-z-10 before:rounded-t-md",
@@ -424,50 +442,31 @@ export function SidebarThreadGroup(props: {
       <button
         type="button"
         data-sidebar-row={id}
-        data-sidebar-parent={section === "active" ? undefined : `shelf:${section}`}
+        data-sidebar-parent={`shelf:${section === "active" ? "groups" : section}`}
         aria-expanded={!collapsed}
         onClick={props.onToggle}
         className={cn(
           // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
           "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-md any-pointer-coarse:pe-9 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           props.branches ? "ps-1.5 pe-2.5" : "ps-2 pe-2",
-          asSection
-            ? [
-                "gap-1.5 text-xs",
-                // Closed, a section reads fainter, unless a thread inside waits for the user.
-                !collapsed
-                  ? "text-sidebar-muted-foreground"
-                  : markKind === "quiet"
-                    ? "text-sidebar-muted-foreground/60"
-                    : "text-sidebar-foreground/80",
-              ]
-            : [
-                "gap-2 text-inbox-title hover:bg-sidebar-row-hover",
-                active
-                  ? "text-sidebar-foreground"
-                  : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
-              ],
+          "gap-2 text-inbox-title hover:bg-sidebar-row-hover",
+          active
+            ? "text-sidebar-foreground"
+            : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
         )}
       >
-        {asSection ? null : (
-          <span
-            className={cn(
-              "flex shrink-0 items-center justify-center",
-              // The chevron takes the place of a row's mark, so names line up with row titles.
-              props.branches ? "w-3" : "w-2.5",
-            )}
-          >
-            <ChevronDownIcon
-              className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
-            />
-          </span>
-        )}
-        {group.icon ? (
-          <ThreadGroupIcon
-            icon={group.icon}
-            className={cn("shrink-0", asSection ? "size-3.5" : "size-4")}
+        <span
+          className={cn(
+            "flex shrink-0 items-center justify-center",
+            // The chevron takes the place of a row's mark, so names line up with row titles.
+            props.branches ? "w-3" : "w-2.5",
+          )}
+        >
+          <ChevronDownIcon
+            className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
           />
-        ) : null}
+        </span>
+        {group.icon ? <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" /> : null}
         <SharedTooltipTrigger
           render={
             <span
@@ -477,7 +476,7 @@ export function SidebarThreadGroup(props: {
                   setCutOffName(name.scrollWidth > name.clientWidth ? group.name : null),
                 );
               }}
-              className={cn("min-w-0 truncate", !asSection && "flex-1")}
+              className={"min-w-0 flex-1 truncate"}
               dir={textDirection(group.name)}
             />
           }
@@ -498,17 +497,11 @@ export function SidebarThreadGroup(props: {
         ) : null}
         <span
           className={cn(
-            "flex items-center font-normal tabular-nums",
-            asSection
-              ? "shrink-0 gap-1.5 text-inbox-detail opacity-80"
-              : [
-                  "min-w-3 gap-1 text-xs text-secondary-label",
-                  props.branches ? "justify-center" : "justify-end",
-                ],
-            // The menu button takes the count's place, except beside a section's name.
-            !asSection &&
-              "not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
-            menuOpen && !asSection && "not-any-pointer-coarse:opacity-0",
+            "flex min-w-3 items-center gap-1 text-xs font-normal text-secondary-label tabular-nums",
+            props.branches ? "justify-center" : "justify-end",
+            // The menu button takes the count's place.
+            "not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
+            menuOpen && "not-any-pointer-coarse:opacity-0",
           )}
         >
           {showsMark ? members.length : null}
@@ -516,7 +509,7 @@ export function SidebarThreadGroup(props: {
             <>
               <span className="flex w-2.5 shrink-0 items-center justify-center">
                 <InboxRowMark
-                  kind={markKind}
+                  kind={headingMarkKind(markStatus)}
                   activity={markStatus === "waiting" ? "waiting" : "working"}
                   label={undefined}
                 />

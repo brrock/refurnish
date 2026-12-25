@@ -1061,8 +1061,6 @@ type SidebarThreadRowProps = {
   followsGroupDrag?: boolean | undefined;
   /** While this row is dragged: whether the drop puts it in a group. Null when it is not dragged. */
   dragInGroup?: boolean | null | undefined;
-  /** Outline rows: set in under the group's name. A group that is its own section sets nothing in. */
-  insetInGroup?: boolean | undefined;
   /** Outline rows: the open thread is in this group. */
   activeGroup?: boolean | undefined;
   /** Outline rows: the group's color, drawn behind the row. */
@@ -2247,7 +2245,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           "list-none [content-visibility:auto]",
           sortable?.isDragging && "relative z-20 [content-visibility:visible]",
           // One step in: the row's mark starts where its group's name starts.
-          (props.dragInGroup ?? grouped) && props.insetInGroup !== false && "ps-4.5",
+          (props.dragInGroup ?? grouped) && "ps-4.5",
           grouped && "relative",
           props.followsGroupDrag && "z-20 bg-sidebar",
           grouped &&

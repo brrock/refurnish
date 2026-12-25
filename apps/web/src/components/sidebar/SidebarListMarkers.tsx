@@ -76,7 +76,7 @@ export function SidebarSectionPlaceholder(props: {
 }
 
 export function SidebarDragBoundary(props: {
-  marker: "pinned-header" | "pinned-divider" | "groups-header";
+  marker: "pinned-header" | "pinned-divider";
   /** Leaves room between the sections and the rest. */
   gap?: boolean;
   /** Draws the line in that room; only while a row is carried, so no row moves. */
@@ -139,6 +139,7 @@ export function SidebarDraftsSection(props: {
 export function SidebarSectionHeader(props: {
   marker:
     | "pinned-header"
+    | "groups-header"
     | "needs-header"
     | "working-header"
     | "idle-header"
@@ -147,6 +148,8 @@ export function SidebarSectionHeader(props: {
   label: string;
   /** Shown beside the label so every section keeps its divider. */
   count: number;
+  /** Shown after the count. */
+  mark?: ReactNode;
   className?: string;
   dragging?: boolean;
   isDropTarget?: boolean;
@@ -159,15 +162,17 @@ export function SidebarSectionHeader(props: {
       data-testid={`sidebar-${props.marker}`}
       className={cn(
         "relative mx-0.5 h-8",
-        // The Pinned heading is also the list's top drag boundary, which the drag preview measures
-        // one pixel short. A pixel taller with the boundary's negative margin, it sits as the others do.
-        props.marker === "pinned-header" && "-mb-px h-[calc(2rem+1px)]",
+        // The Pinned and Groups headings are also drag boundaries, which the drag preview measures
+        // one pixel short. A pixel taller with the boundary's negative margin, they sit as the others do.
+        (props.marker === "pinned-header" || props.marker === "groups-header") &&
+          "-mb-px h-[calc(2rem+1px)]",
         props.className,
       )}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={`shelf:${shelf}`}
-        aria-label={`${props.label} ${props.count}`}
+        // A mark names its own state, so the content names the button.
+        aria-label={props.mark ? undefined : `${props.label} ${props.count}`}
         onClick={props.toggle.onToggle}
         expanded={props.toggle.expanded}
         variant="plain"
@@ -178,6 +183,7 @@ export function SidebarSectionHeader(props: {
         <span className="ms-1.5 text-inbox-detail font-normal tabular-nums opacity-80">
           {props.count}
         </span>
+        {props.mark}
       </CollapsibleSectionHeader>
     </SortableSidebarMarker>
   );
