@@ -2045,3 +2045,68 @@ describe("sidebar thread project name", () => {
       .toBeInTheDocument();
   });
 });
+
+describe("sidebar active thread on modal pages", () => {
+  it("clears the active thread highlight on Usage and Settings and restores it on return", async () => {
+    using stack = new DisposableStack();
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarWorkingShelfEnabled: false });
+
+    const activeProject = project("active");
+    const thread = threadShell(activeProject.id, 0);
+    const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
+    vi.mocked(useThreadRouteTarget).mockReset();
+    stack.defer(() => {
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+    });
+
+    const root = createRootRoute({
+      component: () => (
+        <SidebarProvider>
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </SidebarProvider>
+      ),
+    });
+    const settingsRoute = createRoute({ getParentRoute: () => root, path: "/settings" });
+    const router = createRouter({
+      routeTree: root.addChildren([
+        createRoute({ getParentRoute: () => root, path: "/" }),
+        createRoute({ getParentRoute: () => root, path: "/$environmentId/$threadId" }),
+        createRoute({ getParentRoute: () => root, path: "/usage" }),
+        settingsRoute.addChildren([
+          createRoute({ getParentRoute: () => settingsRoute, path: "/general" }),
+        ]),
+      ]),
+      history: createMemoryHistory({ initialEntries: ["/local/thread-0"] }),
+      disableGlobalCatchBoundary: true,
+    });
+
+    await using screen = await render(
+      <I18nProvider>
+        <RouterProvider router={router} />
+      </I18nProvider>,
+      { router: false },
+    );
+
+    const row = () =>
+      page.elementLocator(screen.container.querySelector(`[data-sidebar-row="${key}"]`)!);
+
+    await expect.element(row()).toHaveAttribute("aria-current", "page");
+
+    await act(() => router.navigate({ to: "/usage" }));
+    await expect.element(row()).not.toHaveAttribute("aria-current", "page");
+
+    await act(() => router.navigate({ to: "/settings/general" }));
+    await expect.element(row()).not.toHaveAttribute("aria-current", "page");
+
+    await userEvent.click(screen.getByText("Thread 0", { exact: true }));
+    expect(router.state.location.pathname).toBe("/local/thread-0");
+    await expect.element(row()).toHaveAttribute("aria-current", "page");
+  });
+});

@@ -130,10 +130,12 @@ export function SidebarBrandWidthProbe({
 
 function SidebarUtilityItem({
   icon,
+  isActive = false,
   label,
   onClick,
 }: {
   icon: ReactNode;
+  isActive?: boolean;
   label: string;
   onClick: () => void;
 }) {
@@ -141,7 +143,13 @@ function SidebarUtilityItem({
     <SidebarMenuItem className="shrink-0">
       <SharedTooltipTrigger
         render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+          <SidebarMenuButton
+            aria-current={isActive ? "page" : undefined}
+            aria-label={label}
+            isActive={isActive}
+            onClick={onClick}
+            size="icon"
+          >
             {icon}
           </SidebarMenuButton>
         }
@@ -162,9 +170,17 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebarMobile();
-  const isOnUtilityPage = useLocation({
-    select: (location) => isSidebarUtilityPage(location.pathname),
+  const activeFooterPage = useLocation({
+    select: (location) =>
+      isSidebarUtilityPage(location.pathname)
+        ? "utility"
+        : location.pathname === "/settings" || location.pathname.startsWith("/settings/")
+          ? "settings"
+          : location.pathname === "/usage" || location.pathname === "/usage/"
+            ? "usage"
+            : null,
   });
+  const isOnUtilityPage = activeFooterPage === "utility";
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
@@ -227,6 +243,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                 ) : null}
               </>
             }
+            isActive={activeFooterPage === "settings"}
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
@@ -247,6 +264,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           {!hiddenEntries.includes("usage") ? (
             <SidebarUtilityItem
               icon={<ChartNoAxesColumnIcon />}
+              isActive={activeFooterPage === "usage"}
               label={gt`Usage`}
               onClick={handleUsageClick}
             />
