@@ -7,6 +7,7 @@ import {
   type UsageLimitSourceSnapshots,
 } from "@t3tools/contracts";
 import {
+  antigravityWindowCoversModel,
   collectLimitAccounts,
   collectLimitPools,
   collectProviderUsageLimits,
@@ -176,9 +177,15 @@ export function limitResetsAt(reading: LimitReading): string | undefined {
 }
 
 /** A window scoped to some models, such as Claude's Fable allowance, binds only those models. */
-function limitAppliesTo(window: ServerProviderUsageWindow | LimitPoolWindow, model: string) {
+function limitAppliesTo(
+  window: ServerProviderUsageWindow | LimitPoolWindow,
+  provider: ServerProvider | undefined,
+  model: string,
+) {
   const own = "members" in window ? window.members[0]?.window : window;
   return (
+    (provider?.driver !== "antigravity" ||
+      antigravityWindowCoversModel(provider, window.id, model)) &&
     (own?.modelIds === undefined || own.modelIds.includes(model)) &&
     (own?.providerIds === undefined || own.providerIds.includes(model.split("/")[0] ?? ""))
   );
@@ -200,12 +207,13 @@ export function tightestLimit(
       : resolved && limitsNotice(resolved.limits) === null
         ? resolved.limits.windows
         : [];
+  const provider = providers.find((entry) => entry.instanceId === providerInstanceId);
   let tightest: LimitReading | null = null;
   for (const window of [
     ...windows,
     ...resolveThreadHttpQuotas(providerInstanceId, sources).map((quota) => quota.window),
   ]) {
-    if (model !== null && !limitAppliesTo(window, model)) continue;
+    if (model !== null && !limitAppliesTo(window, provider, model)) continue;
     const reading = limitReading(window, now, showUsed);
     if (tightest === null || reading.left < tightest.left) tightest = reading;
   }

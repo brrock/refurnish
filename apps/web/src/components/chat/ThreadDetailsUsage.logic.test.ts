@@ -8,7 +8,7 @@ import {
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { poolSources, resolveThreadDetailsLimits } from "./ThreadDetailsUsage.logic";
+import { poolSources, resolveThreadDetailsLimits, tightestLimit } from "./ThreadDetailsUsage.logic";
 
 const now = Date.parse("2026-10-30T12:00:00.000Z");
 const checkedAt = "2026-10-30T11:59:00.000Z";
@@ -123,5 +123,25 @@ describe("resolveThreadDetailsLimits", () => {
       kind: "pool",
       rows: [{ label: "Session", left: 70, accounts: 1, from: { hubs: ["Hub"], signedIn: false } }],
     });
+  });
+});
+
+describe("tightestLimit", () => {
+  it.each([
+    ["gemini-4-carbon", "gemini-5h"],
+    ["claude-opus-5-5", "3p-weekly"],
+  ])("reads only the Antigravity quota %s spends", (model, windowId) => {
+    const [window] = limitsAt(5).windows;
+    const provider: ServerProvider = {
+      ...claudeInstance({
+        checkedAt,
+        windows: [
+          { ...window!, id: "gemini-5h" },
+          { ...window!, id: "3p-weekly", label: "Claude and GPT weekly", usedPercent: 100 },
+        ],
+      }),
+      driver: ProviderDriverKind.make("antigravity"),
+    };
+    expect(tightestLimit(instanceId, model, [provider], [], now, false)?.window.id).toBe(windowId);
   });
 });

@@ -47,10 +47,17 @@ export interface MeterRow {
   readonly windows: readonly LimitPoolWindow[];
 }
 
-/** A window scoped to some models (Claude's per model allowance) binds only those models. */
+/**
+ * A window scoped to some models (Claude's per model allowance) binds only those models.
+ * Antigravity meters Claude and GPT apart from its own Gemini models, in "3p-" windows.
+ */
 function isScoped(window: LimitPoolWindow) {
-  const own = window.members[0]?.window;
-  return own?.modelIds !== undefined || own?.providerIds !== undefined;
+  const member = window.members[0];
+  return (
+    member?.window.modelIds !== undefined ||
+    member?.window.providerIds !== undefined ||
+    (member?.account.driver === "antigravity" && window.id.startsWith("3p-"))
+  );
 }
 
 /**

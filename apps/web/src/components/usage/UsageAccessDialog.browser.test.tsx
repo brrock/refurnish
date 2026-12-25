@@ -447,3 +447,20 @@ it("keeps twelve accounts on three rows and opens one provider's windows at a ti
     "Cost by speed",
   );
 });
+
+it("keeps a spent Claude and GPT quota off Antigravity's main meter", async () => {
+  const presentations = limitFixture({ antigravity: [["ma@example.com", 20, 27]] });
+  const account =
+    presentations.get(environmentId)!.serverConfig!.usageLimitSources![0]!.accounts[0]!;
+  Object.assign(account.usageLimits, {
+    windows: [
+      { ...session(95), id: "gemini-5h" },
+      { ...weekly(20, 27), id: "gemini-weekly" },
+      { ...weekly(0, 27), id: "3p-weekly", label: "Claude and GPT weekly" },
+    ],
+  });
+  await using screen = await render(<UsageMeters presentations={presentations} now={NOW} />);
+  const row = screen.container.querySelector("[data-usage-meter-row]")!;
+  expect(row.querySelector("[data-usage-meter-figure]")!.textContent).toContain("20%");
+  expect(row.querySelector("[data-usage-meter-reset]")!.textContent).toContain("Weekly");
+});
