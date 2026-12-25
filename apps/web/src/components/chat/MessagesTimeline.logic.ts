@@ -1526,6 +1526,12 @@ function deriveTurnFolds(input: {
         ? resolve(msg`Worked for ${{ duration }}`)
         : resolve(msg("Worked"));
 
+    // The top row keeps the whole turn's time, steers included. Work after a
+    // steer folds under its own row below that steer, keyed apart from the run
+    // so each segment opens on its own.
+    const segmentHiddenIds = (entries: ReadonlyArray<TimelineEntry>) =>
+      new Set(entries.flatMap((entry) => (hiddenEntryIds.has(entry.id) ? [entry.id] : [])));
+    const firstSegment = group.entries.slice(0, group.steerSegments[0]?.startIndex);
     // Routine wakeups and the work they triggered share one disclosure.
     // Expanding still reveals the full notification, including the original links.
     const notice = group.notification?.projectedItem?.item;
@@ -1543,16 +1549,44 @@ function deriveTurnFolds(input: {
         ? notice
         : null;
     const anchorEntryId = wake?.id ?? group.anchorEntryId;
+    const hidden = segmentHiddenIds(firstSegment);
     foldsByAnchorEntryId.set(anchorEntryId, {
       runId,
       anchorEntryId,
       ...(!userStoppedRuns.has(runId) && duration ? { duration } : {}),
       ...(wake?.source.kind === "monitor" ? { wakeSummary: wake.summary } : {}),
       createdAt: group.startBoundary ?? firstEntry.createdAt,
-      hiddenEntryIds: wake ? new Set([wake.id, ...hiddenEntryIds]) : hiddenEntryIds,
-      entryIds: new Set(group.entries.map((entry) => entry.id)),
+      hiddenEntryIds: wake ? new Set([wake.id, ...hidden]) : hidden,
+      entryIds: new Set(firstSegment.map((entry) => entry.id)),
       label,
     });
+    for (const [index, { startIndex, steer }] of group.steerSegments.entries()) {
+      const entries = group.entries.slice(startIndex, group.steerSegments[index + 1]?.startIndex);
+      const anchorEntry = entries[0];
+      if (anchorEntry === undefined || !hidesNonCompactionWork(entries)) continue;
+      const segmentMs = computeElapsedMs(
+        steer.createdAt,
+        entries
+          .filter((entry) => !lateSubagentIds.has(entry.id))
+          .map(timelineEntryEnd)
+          .reduce<string | null>(
+            maxIsoTimestamp,
+            index === group.steerSegments.length - 1 ? stoppedAt : null,
+          ) ?? steer.createdAt,
+      );
+      const segmentDuration = segmentMs !== null ? formatDuration(segmentMs, resolve) : null;
+      foldsByAnchorEntryId.set(anchorEntry.id, {
+        runId: RunId.make(`${runId}:steer:${steer.id}`),
+        anchorEntryId: anchorEntry.id,
+        createdAt: steer.createdAt,
+        hiddenEntryIds: segmentHiddenIds(entries),
+        entryIds: new Set(entries.map((entry) => entry.id)),
+        ...(segmentDuration ? { duration: segmentDuration } : {}),
+        label: segmentDuration
+          ? resolve(msg`Continued for ${{ duration: segmentDuration }}`)
+          : resolve(msg("Continued")),
+      });
+    }
   }
   return foldsByAnchorEntryId;
 }
@@ -2148,7 +2182,6 @@ export function deriveMessagesTimelineRows(
     input.toolCallVisibility !== "zen" &&
     workEntryHiddenByToolCallVisibility(entry, input.toolCallVisibility);
 
-  let trailingSteer: string | undefined;
   const activeToolEntries: Array<Extract<TimelineEntry, { kind: "work" }>> = [];
   if (
     input.isWorking &&
@@ -2158,15 +2191,6 @@ export function deriveMessagesTimelineRows(
     let tailAttemptId: string | null | undefined;
     for (let index = timelineEntries.length - 1; index >= activeTurnHeaderIndex; index -= 1) {
       const entry = timelineEntries[index]!;
-      if (
-        input.composerStatus &&
-        entry.kind === "message" &&
-        timelineEntryIsSteer(entry) &&
-        (entry.message.runId == null || runIdIsActiveResponse(entry.message.runId))
-      ) {
-        if (!activeToolEntries.length) trailingSteer ??= entry.id;
-        continue;
-      }
       if (
         input.composerAgents &&
         collapsedEntryIds.has(entry.id) &&
@@ -2238,7 +2262,9 @@ export function deriveMessagesTimelineRows(
             entry: (latestRunningToolEntry ?? latestVisibleToolEntry).entry,
             groupedEntries: visibleActiveToolEntries.map((entry) => entry.entry),
             groupId,
-            expanded: input.expandedWorkGroupIds?.has(groupId) ?? false,
+            expanded: input.composerStatus
+              ? !(input.expandedWorkGroupIds?.has(groupId) ?? false)
+              : (input.expandedWorkGroupIds?.has(groupId) ?? false),
             active: latestToolKeepsActivityLive,
             ...(input.composerStatus ? { composerStatus: true } : {}),
             ...(latestThoughtEntry ? { thought: latestThoughtEntry.entry } : {}),
@@ -2378,7 +2404,7 @@ export function deriveMessagesTimelineRows(
       appendWorkingRow();
     }
 
-    if (!trailingSteer && timelineEntry.id === activeWorkPlacementEntryId) {
+    if (timelineEntry.id === activeWorkPlacementEntryId) {
       appendActiveWorkRows();
     }
 
@@ -2594,7 +2620,9 @@ export function deriveMessagesTimelineRows(
         const activeInProgressToolEntries = visibleGroupedEntries.filter(workEntryIsInActiveRun);
         if (activeInProgressToolEntries.length > 0) {
           const groupId = workGroupId(timelineEntry.id);
-          const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
+          const expanded = input.composerStatus
+            ? !(input.expandedWorkGroupIds?.has(groupId) ?? false)
+            : (input.expandedWorkGroupIds?.has(groupId) ?? false);
           const latestActiveToolEntry = activeInProgressToolEntries.at(-1)!;
           nextRows.push({
             kind: "work-live",
@@ -2632,7 +2660,13 @@ export function deriveMessagesTimelineRows(
           });
         } else {
           const groupId = workGroupId(timelineEntry.id);
-          const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
+          const defaultExpanded =
+            input.composerStatus === true &&
+            input.isWorking &&
+            runIdIsActiveResponse(timelineEntry.entry.runId);
+          const expanded = defaultExpanded
+            ? !(input.expandedWorkGroupIds?.has(groupId) ?? false)
+            : (input.expandedWorkGroupIds?.has(groupId) ?? false);
           const summaryKind = toolGroupSummaryKind(visibleGroupedEntries);
           const primarySourceEntry = visibleGroupedEntries.find(
             (entry) => entry.toolSource !== undefined,
@@ -2833,7 +2867,6 @@ export function deriveMessagesTimelineRows(
           ? revertTurnCountByUserMessageId.get(timelineEntry.message.id)
           : undefined,
     });
-    if (timelineEntry.id === trailingSteer) appendActiveWorkRows();
   }
 
   const setupHandedOff =
@@ -2951,22 +2984,6 @@ export function deriveMessagesTimelineRows(
     }
   }
 
-  // Only move the collapsed disclosure. Opening history restores the exact
-  // interleaving of replies, tool calls and steers, including repeated steers.
-  for (let i = 1; i < nextRows.length; i++) {
-    const fold = nextRows[i - 1];
-    const steer = nextRows[i];
-    if (
-      fold?.kind === "turn-fold" &&
-      !fold.expanded &&
-      timelineRowIsOwnUserMessage(steer) &&
-      messageIsSteer(steer.message) &&
-      (steer.message.runId == null || steer.message.runId === fold.runId)
-    ) {
-      nextRows[i - 1] = steer;
-      nextRows[i] = fold;
-    }
-  }
   const result = attachTrailingToolGroupsToAssistant(
     attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
   );
@@ -2979,9 +2996,7 @@ export function deriveMessagesTimelineRows(
     const groupedWithNext = timelineRowIsOwnUserMessage(result[index + 1]);
     const groupedWithPrevious = timelineRowIsOwnUserMessage(previous);
     const continuesSteer =
-      groupedWithPrevious &&
-      messageIsSteer(row.message) &&
-      row.projectedItem?.item.status !== "pending";
+      groupedWithPrevious && messageIsSteer(row.message) && messageIsSteer(previous.message);
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
   });

@@ -405,7 +405,7 @@ export function SidebarThreadGroup(props: {
       // The gap above is padding: the drag preview sums row heights and ignores margins.
       className={cn(
         "group/thread-group relative flex shrink-0 list-none items-center",
-        props.branches ? "h-9 pt-1" : "h-8",
+        props.branches ? "h-10 pt-1" : "h-9",
         props.tint &&
           cn(
             "isolate before:absolute before:inset-x-0 before:bottom-0 before:-z-10 before:rounded-t-md",

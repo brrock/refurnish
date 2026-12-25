@@ -19,11 +19,11 @@ function Input({
   ...props
 }: InputProps) {
   const inputClassName = cn(
-    "h-8.5 w-full min-w-0 rounded-[inherit] px-[calc(--spacing(2.5)-1px)] leading-8.5 outline-none placeholder:text-placeholder sm:h-6.5 sm:leading-6.5 [transition:background-color_5000000s_ease-in-out_0s]",
+    "h-8.5 w-full min-w-0 rounded-[inherit] px-[calc(--spacing(2.5)-1px)] leading-8.5 outline-none placeholder:text-placeholder sm:h-8 sm:leading-8 [transition:background-color_5000000s_ease-in-out_0s]",
     size === "compact" &&
-      "h-6.5 px-[calc(--spacing(2)-1px)] text-body leading-6.5 sm:h-6.5 sm:leading-6.5",
-    size === "sm" && "h-7.5 px-[calc(--spacing(2.5)-1px)] leading-7.5 sm:h-6.5 sm:leading-6.5",
-    size === "lg" && "h-9.5 leading-9.5 sm:h-7.5 sm:leading-7.5",
+      "h-7.5 px-[calc(--spacing(2)-1px)] text-body leading-7.5 sm:h-7.5 sm:leading-7.5",
+    size === "sm" && "h-8 px-[calc(--spacing(2.5)-1px)] leading-8 sm:h-7.5 sm:leading-7.5",
+    size === "lg" && "h-9.5 leading-9.5 sm:h-9 sm:leading-9",
     props.type === "search" &&
       "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none",
     props.type === "number" &&

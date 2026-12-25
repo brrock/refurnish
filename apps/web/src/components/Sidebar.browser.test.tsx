@@ -1503,10 +1503,10 @@ describe("sidebar order", () => {
       "shelf:snoozed",
       "shelf:settled",
     ]);
-    // The rest list under Idle, with their count, and arrow left from a row reaches the heading.
+    // The rest list under Threads, with their count, and arrow left from a row reaches the heading.
     await expect
       .element(screen.getByTestId("sidebar-idle-shelf-toggle"))
-      .toHaveAccessibleName("Idle 3");
+      .toHaveAccessibleName("Threads 3");
     for (const id of ["recently-finished-idle", "new-idle", "old-idle"]) {
       expect(
         screen.container.querySelector<HTMLElement>(`[data-sidebar-row$=":${id}"]`)?.dataset
@@ -1602,7 +1602,7 @@ describe("sidebar order", () => {
         .toHaveAttribute("aria-expanded", "false");
       await expect
         .element(screen.getByTestId("sidebar-idle-shelf-toggle"))
-        .toHaveAccessibleName("Idle 2");
+        .toHaveAccessibleName("Threads 2");
       expect(window.localStorage.getItem(storageKey)).toBe("false");
     }
     // Opening another thread hides the one left behind; the closed state is remembered.

@@ -33,7 +33,7 @@
 }
 
 [data-usage-title] {
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -42,7 +42,7 @@
 [data-usage-filter] {
   display: inline-flex;
   min-width: 0;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted-foreground);
 }
 
@@ -53,8 +53,8 @@
   max-width: calc(760px + var(--workspace-gutter-start) + var(--workspace-gutter-end));
   margin-inline: auto;
   padding: 8px var(--workspace-gutter-end) 40px var(--workspace-gutter-start);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -261,12 +261,12 @@
   max-width: 9em;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0 4px;
+  padding: 0 5px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--foreground) 10%, transparent);
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 15px;
+  line-height: 1rem;
   color: var(--foreground);
 }
 
@@ -293,8 +293,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--muted-foreground);
 }
 

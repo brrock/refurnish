@@ -531,7 +531,7 @@ describe("deriveMessagesTimelineRows", () => {
     }
   });
 
-  it("groups steers above one fold and restores chronological work when opened", () => {
+  it("splits a settled turn's work at each steer and keeps the total time on top", () => {
     const runId = RunId.make("steered-run");
     const time = (second: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();
     const message = (
@@ -588,25 +588,112 @@ describe("deriveMessagesTimelineRows", () => {
         supportsConversationRollback: false,
       });
 
+    const segmentKey = RunId.make(`${runId}:steer:steer`);
     const collapsed = rows(new Set());
     expect(collapsed.map((row) => row.id)).toEqual([
       "prompt",
-      "steer",
       `turn-fold:${runId}`,
+      "steer",
+      `turn-fold:${segmentKey}`,
       "final",
     ]);
-    expect(collapsed[0]).toMatchObject({ groupedWithNext: true });
-    expect(collapsed[1]).toMatchObject({ groupedWithPrevious: true, continuesSteer: true });
-    expect(collapsed[2]).toMatchObject({ label: "Worked for 30s" });
-    expect(rows(new Set([runId])).map((row) => row.id)).toEqual([
+    expect(collapsed[1]).toMatchObject({ label: "Worked for 30s" });
+    expect(collapsed[3]).toMatchObject({ label: "Continued for 20s", createdAt: time(10) });
+
+    expect(rows(new Set([segmentKey])).map((row) => row.id)).toEqual([
       "prompt",
       `turn-fold:${runId}`,
-      "work-before-steer",
       "steer",
+      `turn-fold:${segmentKey}`,
       "work-after-steer",
       "final",
       "late-subagent",
     ]);
+  });
+
+  it("keeps live steers inline with activity and expands active work by default under composerStatus", () => {
+    const runId = RunId.make("live-steered-run");
+    const time = (second: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();
+    const entries: TimelineEntry[] = [
+      {
+        kind: "message",
+        id: "prompt",
+        createdAt: time(0),
+        message: {
+          id: MessageId.make("prompt"),
+          role: "user",
+          text: "start",
+          runId,
+          inputIntent: "turn_start",
+          createdAt: time(0),
+          updatedAt: time(0),
+          streaming: false,
+        },
+      },
+      {
+        kind: "work",
+        id: "work-1",
+        createdAt: time(2),
+        entry: { id: "work-1", createdAt: time(2), runId, label: "Read file", tone: "tool" },
+      },
+      {
+        kind: "work",
+        id: "work-2",
+        createdAt: time(4),
+        entry: { id: "work-2", createdAt: time(4), runId, label: "Edit file", tone: "tool" },
+      },
+      {
+        kind: "message",
+        id: "steer",
+        createdAt: time(6),
+        message: {
+          id: MessageId.make("steer"),
+          role: "user",
+          text: "change direction",
+          runId,
+          inputIntent: "steer",
+          createdAt: time(6),
+          updatedAt: time(6),
+          streaming: false,
+        },
+      },
+      {
+        kind: "work",
+        id: "work-3",
+        createdAt: time(8),
+        entry: {
+          id: "work-3",
+          createdAt: time(8),
+          runId,
+          label: "Run tests",
+          tone: "tool",
+          toolLifecycleStatus: "inProgress",
+        },
+      },
+    ];
+    const rows = deriveMessagesTimelineRows({
+      timelineEntries: entries,
+      latestRun: {
+        runId,
+        status: "running",
+        startedAt: time(0),
+        completedAt: null,
+      },
+      runningRunId: runId,
+      isWorking: true,
+      composerStatus: true,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+    });
+    const steerIndex = rows.findIndex((row) => row.id === "steer");
+    const preSteerToggleIndex = rows.findIndex((row) => row.kind === "work-toggle");
+    const liveIndex = rows.findIndex((row) => row.kind === "work-live");
+    expect(preSteerToggleIndex).toBeGreaterThan(-1);
+    expect(steerIndex).toBeGreaterThan(preSteerToggleIndex);
+    expect(liveIndex).toBeGreaterThan(steerIndex);
+    expect(rows[preSteerToggleIndex]).toMatchObject({ expanded: true });
+    expect(rows[liveIndex]).toMatchObject({ expanded: true });
+    expect(rows.filter((row) => row.kind === "work" && row.isExpandedToolGroup)).toHaveLength(2);
   });
 
   it("keeps the previous turn folded while a newly sent message awaits its turn", () => {

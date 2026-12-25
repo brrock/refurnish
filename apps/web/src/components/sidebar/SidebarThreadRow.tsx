@@ -580,21 +580,19 @@ export function SidebarInboxRowContent(props: {
 }) {
   return (
     <div
-      className="relative z-10 flex h-(--sidebar-inbox-row-height) min-w-0 gap-2 px-(--sidebar-row-content-inset) py-1.5"
+      className="relative z-10 flex h-(--sidebar-inbox-row-height) min-w-0 gap-2 px-(--sidebar-row-content-inset) py-2"
       style={{ "--sidebar-inbox-row-height": props.height } as CSSProperties}
     >
-      <span className="flex h-[1.125rem] w-2.5 shrink-0 items-center justify-center">
-        {props.mark}
-      </span>
+      <span className="flex h-5 w-2.5 shrink-0 items-center justify-center">{props.mark}</span>
       <div className="min-w-0 flex-1">
-        <div className="flex h-[1.125rem] min-w-0 gap-2">
+        <div className="flex h-5 min-w-0 gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-clip">
             {props.title}
           </div>
           {props.status}
         </div>
         {props.detail ? (
-          <div className="relative flex h-4 min-w-0 items-center gap-1.5 text-inbox-detail whitespace-nowrap text-muted-foreground">
+          <div className="relative flex h-[1.125rem] min-w-0 items-center gap-1.5 text-inbox-detail whitespace-nowrap text-muted-foreground">
             {props.detail}
           </div>
         ) : null}
@@ -2193,7 +2191,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     );
     // With no message to show, a row names its project, or else its status in a word.
     const projectLine = props.project?.isScratch ? null : props.projectDisplayName?.trim() || null;
-    const statusWord = topStatus?.label ?? gt({ context: "thread status" })`Idle`;
+    const statusWord = topStatus?.label ?? gt({ context: "thread status" })`Ready`;
     const reason =
       kind === "quiet"
         ? null
@@ -2327,9 +2325,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             }
             status={
               <>
-                {sortable?.isDragging
-                  ? dragDestination
-                  : renderStatusSlot(inboxTime, "h-[1.125rem]")}
+                {sortable?.isDragging ? dragDestination : renderStatusSlot(inboxTime, "h-5")}
                 {props.sweepAction !== null && !sortable?.isDragging ? dragDestination : null}
               </>
             }

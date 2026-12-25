@@ -29,14 +29,12 @@ export function CollapsibleSectionHeader({
       type="button"
       aria-expanded={expanded}
       className={cn(
-        "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md text-left text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md text-left text-inbox-detail font-medium transition-colors hover:bg-sidebar-row-hover/70 hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
         variant === "panel" ? "ps-2 pe-2.5" : "px-2",
-        plain && !expanded && tone === "muted"
-          ? "text-sidebar-muted-foreground/60"
-          : tones[tone].label,
+        !expanded && tone === "muted" ? "text-sidebar-muted-foreground/75" : tones[tone].label,
       )}
     >
-      <span className="min-w-0 truncate">{children}</span>
+      <span className="inline-flex min-w-0 items-center truncate">{children}</span>
       {plain ? null : (
         <span
           aria-hidden
@@ -48,7 +46,10 @@ export function CollapsibleSectionHeader({
       {plain ? null : (
         <ChevronDownIcon
           aria-hidden
-          className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
+          className={cn(
+            "size-3.5 shrink-0 opacity-75 transition-transform duration-150",
+            !expanded && "-rotate-90",
+          )}
         />
       )}
     </button>

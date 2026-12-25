@@ -23,7 +23,7 @@
 }
 
 [data-details-stack] [data-details-heading] > div:first-child {
-  min-height: 28px;
+  min-height: 32px;
   margin-bottom: 0;
   padding-inline: 12px 4px;
 }
@@ -59,7 +59,7 @@
 }
 [data-panel-inline-actions] > button {
   justify-content: center;
-  width: 26px;
+  width: 30px;
   padding: 0;
   flex: none;
 }
@@ -76,7 +76,7 @@
   inset-inline-start: 0;
   top: 5px;
   width: 7px;
-  height: 28px;
+  height: 32px;
 }
 [data-details-stack] [data-thread-details-block-id] > button[aria-roledescription] > svg {
   flex: none;
@@ -94,14 +94,14 @@
       button:has(> [data-slot="select-label"])
     ),
   [data-workspace-meters] [data-meter-row] {
-    min-height: 28px;
+    min-height: 32px;
     height: auto;
     padding-block: 0;
   }
   [data-workspace-rows] [data-branch-actions] > button:not([aria-haspopup]) {
-    height: 28px;
+    height: 32px;
   }
   [data-workspace-rows] [data-slot="select-icon"] {
-    width: 28px;
+    width: 32px;
   }
 }

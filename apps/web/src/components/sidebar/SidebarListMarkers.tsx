@@ -64,8 +64,9 @@ export function SidebarSectionPlaceholder(props: {
       {props.showHint ? (
         <div
           className={cn(
-            "absolute inset-x-0 top-0 flex h-9 items-center justify-center rounded-md bg-sidebar-foreground/5 text-xs text-muted-foreground",
-            props.isDropTarget && "bg-sidebar-foreground/10 text-sidebar-foreground",
+            "absolute inset-x-0 top-0 flex h-9 items-center justify-center rounded-md border border-dashed border-sidebar-border/80 bg-sidebar-foreground/[0.03] text-inbox-detail font-medium text-muted-foreground transition-colors",
+            props.isDropTarget &&
+              "border-primary/50 bg-sidebar-foreground/10 text-sidebar-foreground",
           )}
         >
           {props.label}
@@ -120,11 +121,10 @@ export function SidebarDraftsSection(props: {
           aria-label={`${props.label} ${props.count}`}
           onClick={props.toggle.onToggle}
           expanded={props.toggle.expanded}
-          variant="plain"
           data-testid="sidebar-drafts-shelf-toggle"
         >
           {props.label}
-          <span className="ms-1.5 text-inbox-detail font-normal tabular-nums opacity-80">
+          <span className="ms-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-sidebar-foreground/[0.07] px-1.5 text-3xs font-medium leading-none tabular-nums text-sidebar-muted-foreground">
             {props.count}
           </span>
         </CollapsibleSectionHeader>
@@ -175,12 +175,11 @@ export function SidebarSectionHeader(props: {
         aria-label={props.mark ? undefined : `${props.label} ${props.count}`}
         onClick={props.toggle.onToggle}
         expanded={props.toggle.expanded}
-        variant="plain"
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={`sidebar-${shelf}-shelf-toggle`}
       >
         {props.label}
-        <span className="ms-1.5 text-inbox-detail font-normal tabular-nums opacity-80">
+        <span className="ms-1.5 inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-sidebar-foreground/[0.07] px-1.5 text-3xs font-medium leading-none tabular-nums text-sidebar-muted-foreground">
           {props.count}
         </span>
         {props.mark}

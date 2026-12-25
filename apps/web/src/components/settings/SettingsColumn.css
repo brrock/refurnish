@@ -54,8 +54,8 @@
 [data-settings-pane-title] {
   display: flex;
   align-items: center;
-  height: 30px;
-  font-size: 14px;
+  height: 34px;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 95%, transparent);
 }
@@ -65,7 +65,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  height: 40px;
   padding-inline: 10px 8px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--foreground) 5%, transparent);
@@ -89,7 +89,7 @@
   height: 100%;
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--foreground);
   outline: none;
 }
@@ -101,9 +101,9 @@
 [data-settings-list-label] {
   display: flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 30px;
   padding: 10px 10px 0;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted-foreground);
 }
@@ -143,11 +143,11 @@
   width: 100%;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 5px 10px;
   border-radius: 8px;
   text-align: start;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 88%, transparent);
   outline: none;
@@ -180,7 +180,7 @@
 }
 [data-settings-list-link-title] > small {
   display: block;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--muted-foreground);
 }
@@ -204,7 +204,7 @@
   font-weight: 400;
 }
 [data-settings-list-group] [data-settings-list-link-value] {
-  font-size: 12.5px;
+  font-size: 0.8125rem;
 }
 [data-settings-list-group] [data-settings-list-link] > svg[data-settings-list-link-chevron] {
   width: 14px;
@@ -215,7 +215,7 @@
   margin-top: 12px;
   padding: 10px 10px 0;
   border-top: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted-foreground);
 }
 #settings-search-results > [data-settings-list-more] {
@@ -236,9 +236,9 @@
 
 /* A page's own rows, shown inside the list */
 [data-settings-list] [data-slot="settings-row"] {
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 8px;
-  min-height: 32px;
+  min-height: 36px;
 }
 [data-settings-list] [data-slot="settings-row"]:hover {
   background: color-mix(in srgb, var(--foreground) 5%, transparent);
@@ -248,7 +248,7 @@
   box-shadow: inset 0 0 0 1px var(--ring);
 }
 [data-settings-list] [data-slot="settings-row"] h3 {
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 88%, transparent);
 }
@@ -256,8 +256,8 @@
   gap: 2px 16px;
 }
 [data-settings-list] [data-slot="settings-row"] [data-settings-row-description] {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
 }
 [data-settings-list] [data-slot="settings-row"] .space-y-1 > :not(:first-child) {
   margin-top: 0;
@@ -268,7 +268,7 @@
 }
 /* Section headings inside a shown section read as row names. */
 [data-settings-list] [data-settings-list-page] :is(h2, h3).text-base {
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 88%, transparent);
 }
@@ -280,8 +280,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 10px;
-  min-height: 32px;
-  padding: 4px 10px !important;
+  min-height: 36px;
+  padding: 5px 10px !important;
   border-radius: 8px;
 }
 [data-settings-list] #color-scheme:hover {
@@ -305,8 +305,8 @@
   background: color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 [data-settings-list] #color-scheme > [role="group"] > button {
-  height: 24px;
-  padding: 0 9px;
+  height: 28px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;

@@ -75,7 +75,7 @@ export function sidebarRowUsesInboxStyle(layout: SidebarRowLayout): boolean {
 }
 
 // Default rows are two lines: the title, then a muted line that truncates.
-export const SIDEBAR_INBOX_ROW_HEIGHT_REM = (6 + 18 + 16 + 6) / 16;
+export const SIDEBAR_INBOX_ROW_HEIGHT_REM = (8 + 20 + 18 + 8) / 16;
 
 const SHARED_TEXT_CLASS_NAME = "min-w-0 max-w-max basis-0 grow-[100]";
 

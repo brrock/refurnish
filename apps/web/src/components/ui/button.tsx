@@ -17,35 +17,34 @@ const buttonVariants = cva(
         compact:
           "h-(--control-height) gap-1.5 rounded-md px-[calc(--spacing(2)-1px)] before:rounded-[calc(var(--radius-md)-1px)] [&_svg:not([class*='size-'])]:size-3.5",
         default: "h-(--control-height) px-[calc(--spacing(2.5)-1px)]",
-        icon: "size-9 sm:size-8",
-        "icon-lg": "size-10 sm:size-9",
+        icon: "size-9",
+        "icon-lg": "size-10",
         "icon-micro":
-          "size-5 rounded-sm p-0 before:rounded-[calc(var(--radius-sm)-1px)] [&_svg:not([class*='size-'])]:size-3",
-        "icon-tiny": "size-4 p-0 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 sm:size-7",
-        "icon-sm-pill": "size-8 rounded-full before:rounded-full sm:size-7",
+          "size-5.5 rounded-sm p-0 before:rounded-[calc(var(--radius-sm)-1px)] [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-tiny": "size-4.5 p-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-8",
+        "icon-sm-pill": "size-8 rounded-full before:rounded-full",
         "icon-xl":
           "size-11 sm:size-10 [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
-        "icon-xs":
-          "size-7 sm:size-6 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4 sm:not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-3.5",
+        "icon-xs": "size-7 not-in-data-[slot=input-group]:[&_svg:not([class*='size-'])]:size-4",
         "icon-xs-pill":
-          "size-6 rounded-full before:rounded-full sm:size-5 [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-8 px-[calc(--spacing(3)-1px)]",
+          "size-6 rounded-full before:rounded-full [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-9 px-[calc(--spacing(3)-1px)]",
         micro:
-          "h-5 gap-1.5 rounded-sm px-[calc(--spacing(1.5)-1px)] text-meta before:rounded-[calc(var(--radius-sm)-1px)] [&_svg:not([class*='size-'])]:size-3 sm:[&_svg:not([class*='size-'])]:size-3",
+          "h-6 gap-1.5 rounded-sm px-[calc(--spacing(1.5)-1px)] text-meta before:rounded-[calc(var(--radius-sm)-1px)] [&_svg:not([class*='size-'])]:size-3.5",
         multiline:
           "min-h-(--control-height) px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal",
         sm: "h-(--control-height) gap-1.5 px-[calc(--spacing(2.5)-1px)]",
-        "sm-touch": "h-11 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:h-7",
+        "sm-touch": "h-11 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:h-8",
         "sm-pill": "h-(--control-height) gap-1.5 rounded-full px-2.5",
         "sm-multiline":
           "min-h-(--control-height) gap-1.5 px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal",
-        xl: "h-9 px-[calc(--spacing(3.5)-1px)] text-title [&_svg:not([class*='size-'])]:size-4.5",
-        xs: "h-6 gap-1.5 px-[calc(--spacing(2)-1px)] [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+        xl: "h-10 px-[calc(--spacing(3.5)-1px)] text-title [&_svg:not([class*='size-'])]:size-4.5",
+        xs: "h-7 gap-1.5 px-[calc(--spacing(2)-1px)] [&_svg:not([class*='size-'])]:size-4",
         "xs-multiline":
-          "min-h-6 gap-1.5 px-[calc(--spacing(2)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+          "min-h-7 gap-1.5 px-[calc(--spacing(2)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal [&_svg:not([class*='size-'])]:size-4",
         "xs-pill":
-          "h-5 gap-1 rounded-full px-[calc(--spacing(2)-1px)] text-meta before:rounded-full [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
+          "h-6 gap-1 rounded-full px-[calc(--spacing(2)-1px)] text-meta before:rounded-full [&_svg:not([class*='size-'])]:size-4",
       },
       variant: {
         default:

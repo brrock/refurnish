@@ -4549,7 +4549,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionHeader
                               key="idle-shelf-header"
                               marker="idle-header"
-                              label={gt({ context: "sidebar section" })`Idle`}
+                              label={gt({ context: "sidebar section" })`Threads`}
                               count={activeThreads.length}
                               toggle={{ expanded: idleExpanded, onToggle: toggleIdle }}
                             />,
@@ -4560,7 +4560,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionPlaceholder
                               key="active-placeholder"
                               marker="active-placeholder"
-                              label={gt({ context: "sidebar section" })`Idle`}
+                              label={gt({ context: "sidebar section" })`Threads`}
                               showHint={
                                 from !== null &&
                                 !idleCollapsed &&
