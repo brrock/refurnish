@@ -6,6 +6,7 @@ import { observeResize } from "~/lib/observeResize";
 import { threadSyncLabel, type ThreadSyncPhase } from "../../threadSync";
 import { cn } from "~/lib/utils";
 import { useMessages } from "gt-react";
+import type { BackgroundCommandOutputTarget } from "./backgroundWorkItem";
 
 /** A line of thread state for the end of the timeline. */
 export interface ThreadNowItem {
@@ -23,6 +24,7 @@ export interface ThreadNowItem {
     readonly command: boolean;
     readonly startedAtMs: number | null;
     readonly controls: ReactNode;
+    readonly outputs?: ReadonlyArray<BackgroundCommandOutputTarget>;
   };
 }
 

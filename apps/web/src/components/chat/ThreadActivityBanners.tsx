@@ -37,6 +37,10 @@ import type { MessageResolver } from "~/i18n/messages";
 import { tickLiveDuration } from "~/lib/tickTextContent";
 import { isMacPlatform } from "~/lib/utils";
 import { BackgroundWorkDetails } from "./BackgroundWorkDetails";
+import {
+  findBackgroundTaskTurnItem,
+  resolveBackgroundCommandOutputTarget,
+} from "./backgroundWorkItem";
 import { UserExclamationIcon } from "../UserExclamationIcon";
 import { Button, InlineButton } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -276,19 +280,22 @@ function backgroundWorkNowItem(
   if (presentation === null) return null;
   const rows = presentation.items.map((task) => {
     const pending = input.tasks.find((entry) => entry.taskId === task.taskId);
-    const itemKey = pending?.nativeItemId ?? task.taskId;
-    // Same key derivePendingBackgroundWork gives turn-item tasks; subagent items carry progress.
-    const item = input.turnItems.findLast((candidate) =>
-      pending?.itemId !== undefined
-        ? candidate.id === pending.itemId
-        : candidate.id === itemKey || candidate.nativeItemRef?.nativeId === itemKey,
-    );
+    const item = pending ? findBackgroundTaskTurnItem(input.turnItems, pending) : undefined;
     const subagent = item?.type === "subagent" ? item : undefined;
+    const outputTarget = pending
+      ? resolveBackgroundCommandOutputTarget({
+          task: pending,
+          item,
+          threadId: input.threadId,
+          label: task.label,
+        })
+      : null;
     return {
       task,
       command: pending?.command ?? (item?.type === "command_execution" ? item.input : undefined),
       taskId: task.taskId,
       kind: task.kind,
+      outputTarget,
       label:
         item?.type === "command_execution" && commandDisplayText(item.input) === task.label ? (
           <span className="font-mono in-data-[slot=popover-popup]:whitespace-pre-wrap">
@@ -343,6 +350,7 @@ function backgroundWorkNowItem(
       compactBackgroundWorkLabels(presentation.items, resolve)
         .map((row) => row.label)
         .join(" · "));
+  const outputs = rows.flatMap((row) => (row.outputTarget ? [row.outputTarget] : []));
   return {
     id: `${forUser ? "user-action" : "background-work"}:${input.threadId}`,
     ...(!forUser && summary
@@ -353,6 +361,7 @@ function backgroundWorkNowItem(
             command: !!only?.command || only?.kind === "command" || only?.kind === "monitor",
             startedAtMs,
             controls: controls(),
+            ...(outputs.length > 0 ? { outputs } : {}),
           },
         }
       : {}),

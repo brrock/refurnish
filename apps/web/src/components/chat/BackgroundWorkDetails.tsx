@@ -27,6 +27,7 @@ import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
 import { TooltipScrollDismissArea } from "../ui/tooltip";
 import { BackgroundWorkStatus } from "./AgentElapsed";
+import { findBackgroundTaskTurnItem } from "./backgroundWorkItem";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import { ShellCommandBlock } from "./ShellCommandBlock";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -120,16 +121,7 @@ export function BackgroundWorkDetails(props: {
   const sections = props.tasks
     .filter((task) => !isPullRequestWatchTask(task))
     .map((task) => {
-      const itemKey = task.nativeItemId ?? task.taskId;
-      const item = props.turnItems.findLast((candidate) =>
-        task.itemId === undefined
-          ? candidate.id === itemKey ||
-            candidate.nativeItemRef?.nativeId === itemKey ||
-            (task.kind === "subagent" &&
-              candidate.type === "subagent" &&
-              candidate.subagentId === task.taskId)
-          : candidate.id === task.itemId,
-      );
+      const item = findBackgroundTaskTurnItem(props.turnItems, task);
       const command = task.command ?? (item?.type === "command_execution" ? item.input : undefined);
       const description = task.description?.trim();
       const describedApart = !!description && description !== command?.trim();
@@ -139,8 +131,10 @@ export function BackgroundWorkDetails(props: {
           ? gt({ context: "title of a background shell command" })`Command`
           : kindLabel(task.kind);
       const outputItemId =
-        streamsOutput && item?.type === "command_execution" && item.status === "running"
-          ? item.id
+        streamsOutput && item?.type === "command_execution" ? item.id : undefined;
+      const fallbackOutput =
+        !streamsOutput && item?.type === "command_execution" && item.output
+          ? item.output
           : undefined;
       const agent = task.kind === "subagent" && item?.type === "subagent" ? item : undefined;
       const childThreadId =
@@ -148,6 +142,7 @@ export function BackgroundWorkDetails(props: {
       const addsToLine =
         (describedApart && description !== props.lineLabel) ||
         (!!command && command.trim() !== props.lineLabel) ||
+        !!fallbackOutput ||
         !!childThreadId ||
         !!agent;
       return {
@@ -157,6 +152,7 @@ export function BackgroundWorkDetails(props: {
         commandAsTitle: !!command && !describedApart,
         title,
         outputItemId,
+        fallbackOutput,
         childThreadId,
         agent,
         addsToLine,
@@ -279,66 +275,85 @@ export function BackgroundWorkDetails(props: {
                   other.every((row) => row.task.kind === "command") ? gt`Commands` : gt`Tasks`
                 }
               >
-                {other.map(({ task, title, command, commandAsTitle, outputItemId, item }) => {
-                  const status = (
-                    <BackgroundWorkStatus
-                      label={
-                        (item ? item.status === "waiting" : backgroundWorkHoldsCompletion([task]))
-                          ? gt({ context: "status of background work" })`Waiting`
-                          : gt({ context: "status of background work" })`Running`
-                      }
-                      timing={
-                        item?.startedAt
-                          ? {
-                              status: item.status,
-                              startedAt: DateTime.formatIso(item.startedAt),
-                              completedAt: null,
-                            }
-                          : null
-                      }
-                    />
-                  );
-                  return (
-                    <div key={task.taskId} className="space-y-1.5 px-2 py-1.5 text-sm">
-                      {!commandAsTitle ? (
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-medium wrap-anywhere">{title}</span>
-                          {status}
-                        </div>
-                      ) : null}
-                      {command || outputItemId ? (
-                        <div className="overflow-hidden rounded-lg border border-border bg-code text-xs">
-                          {command ? (
-                            <div className="flex items-baseline gap-2 bg-foreground/5 px-3 py-1.5">
-                              <span
-                                aria-hidden
-                                className="font-mono text-muted-foreground select-none"
+                {other.map(
+                  ({
+                    task,
+                    title,
+                    command,
+                    commandAsTitle,
+                    outputItemId,
+                    fallbackOutput,
+                    item,
+                  }) => {
+                    const status = (
+                      <BackgroundWorkStatus
+                        label={
+                          (item ? item.status === "waiting" : backgroundWorkHoldsCompletion([task]))
+                            ? gt({ context: "status of background work" })`Waiting`
+                            : gt({ context: "status of background work" })`Running`
+                        }
+                        timing={
+                          item?.startedAt
+                            ? {
+                                status: item.status,
+                                startedAt: DateTime.formatIso(item.startedAt),
+                                completedAt: null,
+                              }
+                            : null
+                        }
+                      />
+                    );
+                    return (
+                      <div key={task.taskId} className="space-y-1.5 px-2 py-1.5 text-sm">
+                        {!commandAsTitle ? (
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-medium wrap-anywhere">{title}</span>
+                            {status}
+                          </div>
+                        ) : null}
+                        {command || outputItemId || fallbackOutput ? (
+                          <div className="overflow-hidden rounded-lg border border-border bg-code text-xs">
+                            {command ? (
+                              <div className="flex items-baseline gap-2 bg-foreground/5 px-3 py-1.5">
+                                <span
+                                  aria-hidden
+                                  className="font-mono text-muted-foreground select-none"
+                                >
+                                  $
+                                </span>
+                                <BackgroundCommand command={command} />
+                                {commandAsTitle ? status : null}
+                              </div>
+                            ) : null}
+                            {outputItemId ? (
+                              <div
+                                role="region"
+                                aria-label={m(msg("Output"))}
+                                className="border-t border-border px-3 py-1.5 font-mono whitespace-pre-wrap wrap-anywhere first:border-t-0 empty:hidden"
                               >
-                                $
-                              </span>
-                              <BackgroundCommand command={command} />
-                              {commandAsTitle ? status : null}
-                            </div>
-                          ) : null}
-                          {outputItemId ? (
-                            <div
-                              role="region"
-                              aria-label={m(msg("Output"))}
-                              className="border-t border-border px-3 py-1.5 font-mono whitespace-pre-wrap wrap-anywhere first:border-t-0 empty:hidden"
-                            >
-                              <CommandOutputPanel
-                                environmentId={props.environmentId}
-                                threadId={task.sourceThreadId ?? item?.threadId ?? props.threadId}
-                                itemId={outputItemId}
-                                resizable={props.tasks.length > 1 ? "compact" : "full"}
-                              />
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                                <CommandOutputPanel
+                                  environmentId={props.environmentId}
+                                  threadId={task.sourceThreadId ?? item?.threadId ?? props.threadId}
+                                  itemId={outputItemId}
+                                  resizable={props.tasks.length > 1 ? "compact" : "full"}
+                                  emptyRunningLabel={gt`Waiting for output…`}
+                                />
+                              </div>
+                            ) : fallbackOutput ? (
+                              <div
+                                role="region"
+                                aria-label={m(msg("Output"))}
+                                className="max-h-80 overflow-auto border-t border-border px-3 py-1.5 font-mono whitespace-pre-wrap wrap-anywhere text-muted-foreground first:border-t-0"
+                              >
+                                {fallbackOutput}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  },
+                )}
               </section>
             ) : null}
             {watches.length > 0 ? (

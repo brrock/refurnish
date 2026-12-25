@@ -14,7 +14,7 @@ import { turnItemIsWorkspacePreparation } from "@t3tools/client-runtime/state/tu
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import type { EnvironmentId, RunId } from "@t3tools/contracts";
-import { useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 import {
   ArrowDownIcon,
   BotIcon,
@@ -51,6 +51,8 @@ import { Spinner } from "../ui/spinner";
 import { approvalTitle, PendingApprovalCard } from "./TimelinePendingApprovalRow";
 import { ThreadNow, type ThreadNowItem } from "./ThreadNow";
 import { AgentElapsed } from "./AgentElapsed";
+import type { BackgroundCommandOutputTarget } from "./backgroundWorkItem";
+import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { type ComposerVoiceStep, ComposerVoiceStepFace } from "./ComposerSpeechButton";
@@ -119,6 +121,112 @@ function Diff({ totals }: { totals: ReturnType<typeof turnChanges>["totals"] }) 
       <span className="text-success">+{totals.additions}</span>
       <span className="text-destructive">−{totals.deletions}</span>
     </span>
+  );
+}
+
+function BackgroundCommandOutput({
+  environmentId,
+  outputs,
+  preview,
+}: {
+  environmentId: EnvironmentId;
+  outputs: ReadonlyArray<BackgroundCommandOutputTarget>;
+  preview: string;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const streamsOutput = useCommandOutputStreaming(environmentId);
+  const viewable = streamsOutput
+    ? outputs
+    : outputs.filter((entry) => entry.fallbackOutput !== null && entry.fallbackOutput.length > 0);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [outputOpen, setOutputOpen] = useState(true);
+  const active =
+    viewable.find((entry) => entry.taskId === selectedTaskId) ??
+    viewable.findLast((entry) => entry.active) ??
+    viewable.at(-1);
+
+  if (!active) {
+    return (
+      <div data-activity="command">
+        <code dir="ltr" className="truncate">
+          {preview}
+        </code>
+      </div>
+    );
+  }
+
+  const commandText = active.command ? commandDisplayText(active.command) : active.label;
+  return (
+    <div data-activity="bg-output-card">
+      {viewable.length > 1 && (
+        <div data-activity="bg-output-tabs" role="tablist" aria-label={gt`Background commands`}>
+          {viewable.map((entry) => {
+            const label = entry.command ? commandDisplayText(entry.command) : entry.label;
+            const selected = entry.taskId === active.taskId;
+            return (
+              <button
+                key={entry.taskId}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                data-selected={selected ? "true" : undefined}
+                onClick={() => setSelectedTaskId(entry.taskId)}
+              >
+                <code dir="ltr" className="truncate">
+                  {label}
+                </code>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div data-activity="bg-output-header">
+        <span aria-hidden className="font-mono text-muted-foreground select-none">
+          $
+        </span>
+        <SharedTooltipTrigger
+          render={
+            <code dir="ltr" className="min-w-0 flex-1 truncate select-text">
+              {commandText}
+            </code>
+          }
+          label={
+            <code className="line-clamp-6 whitespace-pre-wrap wrap-anywhere">{commandText}</code>
+          }
+        />
+        <button
+          type="button"
+          data-activity="bg-output-toggle"
+          aria-expanded={outputOpen}
+          onClick={() => setOutputOpen((value) => !value)}
+        >
+          <span>{outputOpen ? gt`Hide output` : gt`Output`}</span>
+          <ChevronDownIcon
+            aria-hidden
+            className={outputOpen ? "rotate-180 transition-transform" : "transition-transform"}
+          />
+        </button>
+      </div>
+      {outputOpen && (
+        <div role="region" aria-label={m(msg("Output"))} data-activity="bg-output-body">
+          {streamsOutput ? (
+            <CommandOutputPanel
+              key={active.itemId}
+              environmentId={environmentId}
+              threadId={active.threadId}
+              itemId={active.itemId}
+              resizable="pill"
+              emptyRunningLabel={gt`Waiting for output…`}
+            />
+          ) : (
+            <div className="max-h-44 overflow-auto text-muted-foreground">
+              {active.fallbackOutput}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -764,15 +872,23 @@ export function ComposerActivityPill({
             )}
             <span data-activity="controls">{background.controls}</span>
           </div>
-          <div data-activity="command">
-            {background.command ? (
-              <code dir="ltr" className="truncate">
-                {background.preview}
-              </code>
-            ) : (
-              <span className="truncate">{background.preview}</span>
-            )}
-          </div>
+          {activity && background.outputs && background.outputs.length > 0 ? (
+            <BackgroundCommandOutput
+              environmentId={activity.environmentId}
+              outputs={background.outputs}
+              preview={background.preview}
+            />
+          ) : (
+            <div data-activity="command">
+              {background.command ? (
+                <code dir="ltr" className="truncate">
+                  {background.preview}
+                </code>
+              ) : (
+                <span className="truncate">{background.preview}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
       {totals && (
@@ -862,6 +978,7 @@ export function ComposerActivityPill({
                   approval ||
                   attention ||
                   cardShown ||
+                  (background?.outputs?.length ?? 0) > 0 ||
                   (question && !compactQuestion)
                   ? "min(460px,100cqi)"
                   : background || command

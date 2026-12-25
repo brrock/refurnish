@@ -2,7 +2,7 @@ import type { CommandOutputView } from "@t3tools/client-runtime/state/command-ou
 import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@t3tools/shared/terminalOutput";
 import { T, Var, useGT } from "gt-react";
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
@@ -31,7 +31,8 @@ export function CommandOutputPanel(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly itemId: TurnItemId;
-  readonly resizable?: "compact" | "full";
+  readonly resizable?: "compact" | "pill" | "full";
+  readonly emptyRunningLabel?: ReactNode;
   readonly source?: TurnItemSource["commandOutput"] | undefined;
 }) {
   const input = { threadId: props.threadId, itemId: props.itemId };
@@ -69,7 +70,11 @@ export function CommandOutputPanel(props: {
         </div>
       );
     }
-    return data.running ? null : (
+    return data.running ? (
+      props.emptyRunningLabel ? (
+        <div className="text-muted-foreground italic">{props.emptyRunningLabel}</div>
+      ) : null
+    ) : (
       <div className="text-muted-foreground italic">
         <T>No output.</T>
       </div>
@@ -88,7 +93,11 @@ export function CommandOutputPanel(props: {
         }}
         className={cn(
           "overflow-auto text-muted-foreground",
-          props.resizable === "compact" ? "max-h-16 whitespace-pre" : "max-h-80",
+          props.resizable === "compact"
+            ? "max-h-16 whitespace-pre"
+            : props.resizable === "pill"
+              ? "max-h-44"
+              : "max-h-80",
           height !== undefined && "max-h-[60dvh]",
         )}
         style={{ height }}

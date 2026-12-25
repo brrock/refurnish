@@ -37,6 +37,7 @@ vi.mock(import("../../state/orchestration"), async (importOriginal) => {
 });
 
 import { render } from "../../../test/render";
+import { ComposerActivityPill } from "./ComposerActivityPill";
 import { backgroundWorkNowItems } from "./ThreadActivityBanners";
 import { ThreadNow } from "./ThreadNow";
 
@@ -173,4 +174,94 @@ it("offers Details for a task the line already shows only when the line is cut o
   await screen.rerender(view(601));
   await screen.getByRole("button", { name: "Details", exact: true }).click();
   await expect.element(page.getByText("Command output stream")).toBeVisible();
+});
+
+it("streams output for ACP / Antigravity background commands in Details and ComposerActivityPill", async () => {
+  const environmentId = EnvironmentId.make("test");
+  const threadId = ThreadId.make("thread");
+  const itemId = TurnItemId.make(
+    "turn-item:provider:antigravity:native-item:provider-instance%3Aantigravity%3Asession%3Atool%3Acall_1938863551459557749",
+  );
+  const work = backgroundWorkNowItems({
+    environmentId,
+    threadId,
+    tasks: [
+      {
+        taskId: "call_1938863551459557749",
+        kind: "command",
+        description: "vp build && git push origin main",
+        awaited: true,
+      },
+    ],
+    turnItems: [
+      {
+        id: itemId,
+        threadId,
+        runId: null,
+        nodeId: null,
+        providerThreadId: null,
+        providerTurnId: null,
+        nativeItemRef: {
+          driver: ProviderDriverKind.make("antigravity"),
+          nativeId: "provider-instance:antigravity:session:tool:call_1938863551459557749",
+          strength: "weak",
+        },
+        parentItemId: null,
+        ordinal: 1,
+        status: "running",
+        title: "Ran command",
+        startedAt: DateTime.makeUnsafe("2026-12-25T19:58:07Z"),
+        completedAt: null,
+        updatedAt: DateTime.makeUnsafe("2026-12-25T19:58:07Z"),
+        type: "command_execution",
+        input: "vp build && git push origin main",
+      },
+    ],
+    stopDisabled: false,
+    stopping: false,
+    onStop: async () => undefined,
+    onOpenThread: () => undefined,
+  }).background;
+
+  await using screen = await render(
+    <div style={{ width: 640, paddingTop: 320, position: "relative" }}>
+      <ComposerActivityPill
+        activity={{
+          environmentId,
+          agents: null,
+          runId: null,
+          work,
+          attention: null,
+          startup: null,
+          working: false,
+          compacting: false,
+          startedAt: null,
+          completedAt: null,
+          items: [],
+          workspaceRoot: undefined,
+          checkpoints: [],
+          onAgents: () => undefined,
+          onChanges: undefined,
+          scroll: null,
+        }}
+        approval={null}
+        question={null}
+        voice={null}
+      />
+    </div>,
+  );
+
+  await screen.getByRole("button", { name: /Waiting/ }).click();
+  await expect.element(page.getByText("Command output stream")).toBeVisible();
+
+  await screen.getByRole("button", { name: "Hide output", exact: true }).click();
+  await expect.element(page.getByText("Command output stream")).not.toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Output", exact: true }).click();
+  await expect.element(page.getByText("Command output stream")).toBeVisible();
+
+  await screen.getByRole("button", { name: "Details", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect.element(dialog.getByText("vp build && git push origin main")).toBeVisible();
+  await expect.element(dialog.getByText("Command output stream")).toBeVisible();
 });
