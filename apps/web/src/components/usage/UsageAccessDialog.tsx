@@ -1,12 +1,11 @@
-import {
-  type EnvironmentId,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderUsageAccess,
-  withProviderUsageAccess,
-} from "@t3tools/contracts";
+import { type ProviderUsageAccess, withProviderUsageAccess } from "@t3tools/contracts";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
-import { usageAccessReadsLabel } from "@t3tools/client-runtime/state/usage-access";
+export type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
+import {
+  type UsageAccessPrompt,
+  usageAccessPromptKey as promptKey,
+  usageAccessReadsLabel,
+} from "@t3tools/client-runtime/state/usage-access";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -33,16 +32,6 @@ import {
 } from "../ui/dialog";
 import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
-
-export interface UsageAccessPrompt {
-  readonly environmentId: EnvironmentId;
-  /** Shown only when the prompt spans environments. */
-  readonly environmentLabel: string;
-  readonly instanceId: ProviderInstanceId;
-  readonly driver: ProviderDriverKind;
-}
-
-const promptKey = (prompt: UsageAccessPrompt) => `${prompt.environmentId}\0${prompt.instanceId}`;
 
 /** Each environment keeps its own answer per agent; one choice here saves to every listed environment. */
 function useUsageAccessChoices(prompts: readonly UsageAccessPrompt[], onAnswered: () => void) {

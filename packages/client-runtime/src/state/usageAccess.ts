@@ -1,4 +1,7 @@
 import {
+  type EnvironmentId,
+  type ProviderDriverKind,
+  type ProviderInstanceId,
   AuthDiagnosticsReadScope,
   sessionGrantsScope,
   type ServerConfig,
@@ -87,3 +90,14 @@ export function usageAccessReadsLabel(driver: string, resolve: M = mSource): str
       return resolve(msg("Session history"));
   }
 }
+
+export interface UsageAccessPrompt {
+  readonly environmentId: EnvironmentId;
+  /** Shown only when the prompt spans environments. */
+  readonly environmentLabel: string;
+  readonly instanceId: ProviderInstanceId;
+  readonly driver: ProviderDriverKind;
+}
+
+export const usageAccessPromptKey = (prompt: UsageAccessPrompt) =>
+  `${prompt.environmentId}\0${prompt.instanceId}`;
