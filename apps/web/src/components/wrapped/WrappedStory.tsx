@@ -61,6 +61,9 @@ const slideVars = (look: SlideLook, vp: Vp) =>
     "--background": "var(--hg-bg)",
     "--secondary": "color-mix(in srgb,var(--hg-bg) 84%,var(--hg-chrome))",
     "--contrast-secondary-foreground": "var(--hg-chrome)",
+    "--contrast-foreground": "var(--hg-chrome)",
+    "--fill-hover": "var(--secondary)",
+    "--fill-active": "color-mix(in srgb,var(--hg-bg) 76%,var(--hg-chrome))",
     "--contrast-ring": "var(--hg-chrome)",
     "--control-radius": "10px",
   });

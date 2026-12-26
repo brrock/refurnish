@@ -79,6 +79,10 @@ function StartSlide({
         ...cssVars({
           "--contrast-foreground": ENDING.ink,
           "--contrast-accent": "rgba(28,16,54,.1)",
+          "--action": ENDING.accent,
+          "--action-foreground": "#FFFFFF",
+          "--fill-hover": "rgba(28,16,54,.1)",
+          "--fill-active": "rgba(28,16,54,.16)",
           "--primary": ENDING.accent,
           "--contrast-primary-foreground": "#FFFFFF",
           "--primary-foreground": "#FFFFFF",
