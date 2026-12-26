@@ -18,7 +18,8 @@
     "./relay": {
       "types": "./src/relay.ts",
       "import": "./src/relay.ts"
-    }
+    },
+    "./wrapped": "./src/wrapped.ts"
   },
   "scripts": {
     "test": "vp test run --config ../../vite.config.ts --dir ."

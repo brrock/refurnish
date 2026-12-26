@@ -806,7 +806,9 @@
     "./pull-request-references": {
       "types": "./src/pullRequestReferences.ts",
       "default": "./src/pullRequestReferences.ts"
-    }
+    },
+    "./state/wrapped": "./src/state/wrapped.ts",
+    "./state/wrapped-notice": "./src/state/wrappedNotice.ts"
   },
   "scripts": {
     "test": "vp test run"

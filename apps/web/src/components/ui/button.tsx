@@ -40,6 +40,9 @@ const buttonVariants = cva(
         "sm-pill": "h-(--control-height) gap-1.5 rounded-full px-2.5",
         "sm-multiline":
           "min-h-(--control-height) gap-1.5 px-[calc(--spacing(2.5)-1px)] py-[calc(--spacing(1)-1px)] whitespace-normal",
+        /* Touch height at every width, for controls that sit on a full-screen surface. */
+        touch:
+          "h-11 gap-1.5 px-[calc(--spacing(3)-1px)] text-[13px] sm:px-[calc(--spacing(4)-1px)] sm:text-sm",
         xl: "h-9 px-[calc(--spacing(3.5)-1px)] text-title [&_svg:not([class*='size-'])]:size-4.5",
         xs: "h-6 gap-1.5 px-[calc(--spacing(2)-1px)] [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5",
         "xs-multiline":
