@@ -28,7 +28,10 @@ type Layout = Parameters<SortingStrategy>[0];
 const EMPTY_SLOT_HEIGHT = 36;
 const isRow = (item: SidebarListItem): item is Row => item.kind !== "marker";
 const isShelfHeader = (item: SidebarListItem | undefined) =>
-  item?.kind === "marker" && (item.marker === "snoozed-header" || item.marker === "settled-header");
+  item?.kind === "marker" &&
+  (item.marker === "working-header" ||
+    item.marker === "snoozed-header" ||
+    item.marker === "settled-header");
 
 /**
  * The row a dragged group is over. A heading and its member rows move as one block, which can be

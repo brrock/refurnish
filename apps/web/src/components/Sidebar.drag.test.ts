@@ -249,7 +249,18 @@ describe("sidebar collision detection", () => {
       thread("runs", "working"),
       settledHeader,
     ];
-    const { rects, activeIndex } = layout(items, "source", "source");
+    const args = layout(items, "source", "source");
+    const { rects, activeIndex } = args;
+    const strategy = createSidebarSortingStrategy({
+      items,
+      settledOrder: [],
+      settledExpanded: false,
+    });
+    const liveRect = (index: number) => {
+      const rect = rects[index]!;
+      const y = strategy({ ...args, index })?.y ?? 0;
+      return y === 0 ? rect : { ...rect, top: rect.top + y, bottom: rect.bottom + y };
+    };
     const home = rects[activeIndex]!;
     const slot = rects[8]!;
     const boundary = rects[1]!;
@@ -283,7 +294,7 @@ describe("sidebar collision detection", () => {
               ? ({
                   querySelector: () => ({ getBoundingClientRect: () => boundary }),
                 } as unknown as HTMLElement)
-              : ({ getBoundingClientRect: () => rects[index]! } as unknown as HTMLElement),
+              : ({ getBoundingClientRect: () => liveRect(index) } as unknown as HTMLElement),
         },
         rect: { current: rects[index]! },
       })),
@@ -809,6 +820,36 @@ describe("sidebar drag projection", () => {
     );
     expect(strategy({ ...args, rects, index: 1 })?.y).toBe(74);
     expect(strategy({ ...args, rects, index: 7 })?.y).toBe(0);
+  });
+
+  it("keeps bottom-pinned Working and history shelves in place while active rows reorder", () => {
+    const items: SidebarListItem[] = [
+      pinnedHeader,
+      divider,
+      thread("a1", "active"),
+      thread("a2", "active"),
+      marker("working-header"),
+      thread("w1", "working"),
+      settledHeader,
+      marker("settled-placeholder"),
+      thread("s1", "settled"),
+    ];
+    const strategy = createSidebarSortingStrategy({
+      items,
+      settledOrder: [],
+      settledExpanded: true,
+    });
+    const args = layout(items, "a1", "a2");
+    const workingIndex = items.findIndex(
+      (item) => item.kind === "marker" && item.marker === "working-header",
+    );
+    const rects = args.rects.map((rect, index) =>
+      index < workingIndex ? rect : { ...rect, top: rect.top + 300, bottom: rect.bottom + 300 },
+    );
+    expect(strategy({ ...args, rects, index: 3 })?.y).toBe(-83);
+    for (const index of [workingIndex, workingIndex + 1, workingIndex + 2, workingIndex + 4]) {
+      expect(strategy({ ...args, rects, index })).toEqual(stationary);
+    }
   });
 });
 

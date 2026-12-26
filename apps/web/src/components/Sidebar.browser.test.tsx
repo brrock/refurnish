@@ -1535,6 +1535,81 @@ describe("sidebar order", () => {
     expect(screen.container.querySelector('[data-thread-item$=":snoozed"]')).toBeNull();
   });
 
+  it("pushes Working down above Settled when the sidebar has spare vertical space", async () => {
+    await using _viewport = await useDesktopViewport();
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    const proj = project("working-bottom");
+    const visited = "2026-01-10T00:00:00.000Z";
+    const thread = (
+      id: string,
+      createdAt: string,
+      extra: Parameters<typeof makeThreadFixture>[0] = {},
+    ) =>
+      makeThreadFixture({
+        environmentId: proj.environmentId,
+        projectId: proj.id,
+        id: ThreadId.make(id),
+        title: id,
+        createdAt,
+        lastVisitedAt: visited,
+        ...extra,
+      });
+    const threads = [
+      thread("idle-one", "2026-01-01T00:00:00.000Z"),
+      thread("working-one", "2026-01-02T00:00:00.000Z", {
+        latestRun: {
+          runId: RunId.make("run-working-one"),
+          status: "running",
+          requestedAt: "2026-01-02T00:00:00.000Z",
+          startedAt: "2026-01-02T00:00:00.000Z",
+          completedAt: null,
+          assistantMessageId: null,
+        },
+      }),
+      thread("settled-one", "2026-01-04T00:00:00.000Z", {
+        settledOverride: "settled",
+        settledAt: "2026-01-04T00:00:00.000Z",
+      }),
+    ];
+    vi.mocked(useProjects).mockReturnValue([proj]);
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    vi.mocked(useServerConfigs).mockReturnValue(
+      new Map([
+        [
+          proj.environmentId,
+          { environment: { capabilities: {} } } as unknown as EnvironmentServerConfig,
+        ],
+      ]),
+    );
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[600px] w-72 min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+    await expect.element(screen.getByText("working-one")).toBeVisible();
+    const idleRow = screen.container.querySelector('[data-thread-item$=":idle-one"]')!;
+    const workingHeader = screen.getByTestId("sidebar-working-header").element();
+    const workingRow = screen.container.querySelector('[data-thread-item$=":working-one"]')!;
+    const settledHeader = screen.getByTestId("sidebar-settled-header").element();
+    const idleRect = idleRow.getBoundingClientRect();
+    const workingHeaderRect = workingHeader.getBoundingClientRect();
+    const workingRowRect = workingRow.getBoundingClientRect();
+    const settledHeaderRect = settledHeader.getBoundingClientRect();
+    // Spare space sits above Working, keeping Working directly above Settled at the bottom.
+    expect(workingHeaderRect.top - idleRect.bottom).toBeGreaterThan(100);
+    expect(settledHeaderRect.top - workingRowRect.bottom).toBeLessThanOrEqual(4);
+  });
+
   it("closes Idle down to the open thread and remembers it", async () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
